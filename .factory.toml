@@ -1,0 +1,25 @@
+# How the factory works on this codebase. Read from the commit a run starts at,
+# never from a run's checkout, so an agent cannot change what "passing" means.
+test_command = ".venv/bin/python -m pytest -q -rfE -p no:cacheprovider --cov=bttr_library --cov-branch --cov-report=json:coverage.json --cov-report= --junitxml=test-report.xml" # how to run its tests; it writes the coverage report
+no_tests_exit_code = 5          # the test command's exit code for "no tests found"
+test_paths = ["tests/"]         # where tests live; only the test writer may change these
+docs_paths = ["docs/", "CHANGELOG.md"] # where the documenter may write
+step_timeout_seconds = 2400      # the time limit for any one step
+test_budget_lines = 300         # the most lines of tests one run may add; 0 means no limit
+test_network = false            # true lets its tests reach the network; they are contained either way
+setup_command = "uv sync"       # run before its tests, contained, with the network: installs what it needs
+tools = ["uv"]                  # programs on your PATH its commands may use, by name
+readable = ["../bttr_erp"]      # bttr_erp, which this is built on (pyproject.toml: an editable path dependency), read-only (FR-163)
+cycle = "sprint"                # one plan from requirements/, one approval, then to the end
+line_length = 120               # the longest line a step may add to code or tests; bttr_erp's own practice
+coverage_report = "coverage.json"  # the coverage.py JSON report the test command writes
+test_report = "test-report.xml"    # the JUnit XML report it writes: which tests failed, read by the factory (FR-141)
+red_command = ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=test-report.xml {paths}"  # red runs the run's own test files (FR-152)
+readability_command = ".venv/bin/complexipy bttr_library --isolated -q --output-format json --output readability.json"  # cognitive complexity (FR-148)
+readability_report = "readability.json"   # read and removed by the factory, never committed
+readability_limit = 15                    # a smell when a function a step changed scores over this
+coverage_floor = 90.0             # a smell when coverage after a run is below this percent (bttr_erp's)
+coverage_drop = 1.0               # a smell when a run lowers coverage by more than this many points
+probe_command = ".venv/bin/python -m pytest -q -s -p no:cacheprovider {path}"  # a spike's probe is a pytest file, run as the tests are
+probe_cannot_run_exit_codes = [2, 5]  # pytest: 2 is a collection or import error, 5 is no test collected; mended once
+spike_budget_dollars = 5.0        # a spike ends inconclusive at this cost (spec 004, R8)
