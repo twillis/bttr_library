@@ -22,3 +22,19 @@ own rulings (`../bttr_erp/requirements/rulings.md`) hold here too, unless a line
   librarian, and a handful of books, copies, patrons and loans ("A seed command").
 - **2026-11-27** — The borrower's table is `patron`, so it is not confused with a tenant's members
   (`/tenant/<t>/members`, bttr_erp run 10b) ("patron").
+
+## The re-plan (2026-11-27, refined while bttr_erp's L-prep runs built)
+
+- **2026-11-27** — The library is re-planned after bttr_erp gained what it lacked (L-prep 1 to 6: migrate, new_app and
+  the test plugin, tenants, fixtures, a tenant's own reference data, dates), from run 114's set-aside plan
+  (`requirements/set-aside/run-114-plan.md`). "I'm inclined to fix the erp and then re run the planning based on this
+  plan and erp updates". Its agents read bttr_erp's docs, never its source (FR-164; bttr_erp rulings, Process,
+  2026-11-27).
+- **2026-11-27** — The repo takes new_app's layout: a `bttr_library/` package holding the declaration and its
+  migrations, `app.ini.example`, tests on bttr's plugin; its rulings, IDEALS and `.factory.toml` stay ("Yes, new_app's
+  layout").
+- **2026-11-27** — `genre` is name plus label, as every vocabulary is; its `title` column goes ("Drop title").
+- **2026-11-27** — The demo's genres are Springfield's own, loaded by the demo fixture into the tenant's own scope, so
+  a librarian can add, relabel or hide them in the app ("The tenant's own, by fixture").
+- **2026-11-27** — What names a loan and a hold in lists and crumbs is the planner's call, from what bttr's declaration
+  supports as its docs say, with the reason given ("Planner's call, from the docs").
