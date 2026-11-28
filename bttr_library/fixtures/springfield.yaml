@@ -2,7 +2,11 @@
 # Keep this file's name once it has been loaded: the load is recorded by file name (fixtures.md section 8).
 
 tables:
-  - name: genre                     # the tenant's own genres (fixtures.md section 4)
+  - name: library_settings
+    rows:
+      springfield: {loan_period_days: 21, loan_limit: 2}
+
+  - name: genre                    # the tenant's own genres (fixtures.md section 4)
     rows:
       fiction: {name: fiction, label: Fiction}
       history: {name: history, label: History}
@@ -34,6 +38,11 @@ tables:
     rows:
       ann: {given_name: Ann, family_name: Smith, email: ann@example.org}
       bob: {given_name: Bob, family_name: Jones}
+
+  - name: membership                # listed before the loans it covers (rules.md section 6)
+    rows:
+      ann-2026: {patron_uid: ann, valid: "[2026-01-01,2028-01-01)"}
+      bob-2026: {patron_uid: bob, valid: "[2026-11-01,2027-11-01)"}
 
   - name: loan                      # a range is PostgreSQL's range text: from the first day, up to the day after the last
     rows:

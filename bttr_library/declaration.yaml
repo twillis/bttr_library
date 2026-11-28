@@ -48,12 +48,14 @@ tables:
   # "Pippi Longstocking · Ann Smith"; a copy by its book and barcode, "The Hobbit · 0001". A part through a reference
   # shows that row's whole label, set off by " · " (bttr_erp docs/guide/declaring-a-table.md, "A row's label").
   # The loan's label leaves out valid: its From and To are shown beside it.
+  # A loan's due_on is its first day plus the tenant's loan_period_days, filled on a create by bttr_library/rules.py; it is due then, and out until its To is set.
   - name: loan                      # a copy out to a patron, for a span of days; two loans of one copy never overlap
     archetype: period-fact
     parent: copy
     label: [copy_uid, patron_uid]
     columns:
       - {name: patron_uid, references: patron}
+      - {name: due_on, type: DATE}
 
   - name: hold                      # a patron waiting for a book; the top-level list is the hold queue
     archetype: entity
@@ -62,3 +64,18 @@ tables:
     columns:
       - {name: patron_uid, references: patron}
       - {name: note, optional: true}
+
+  # Springfield's lending settings, one row per tenant, changed by its admins (bttr_erp docs/guide/settings.md)
+  - name: library_settings
+    archetype: entity
+    one_per_tenant: true
+    columns:
+      - {name: loan_period_days, type: INTEGER, default: "14"}
+      - {name: loan_limit, type: INTEGER, default: "5"}
+    checks: {loan_period_days_positive: "loan_period_days > 0", loan_limit_positive: "loan_limit > 0"}
+
+  # a patron's membership, from its first day to its last; two of one patron never overlap; a loan starts inside one
+  - name: membership
+    archetype: period-fact
+    parent: patron
+    label: [patron_uid, valid]

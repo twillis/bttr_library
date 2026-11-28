@@ -35,13 +35,34 @@ Each step is a command run from this folder, in the order bttr_erp's guide gives
 
 Patrons are records, not users: only the librarian signs in.
 
+## Lending rules
+
+The admin sets the loan period and the loan limit at `/tenant/<t>/library_settings`. A tenant with no row there gets 14
+days and 5 loans. A patron's memberships are kept at `/tenant/<t>/patron/<p>/membership`. `bttr_library/rules.py`
+keeps three rules on every save (bttr_erp `docs/guide/rules.md`):
+
+- A new loan is due its first day plus the loan period, unless a due date is given.
+- A patron's open loans (those with a blank To, overdue or not) stay within the loan limit; returned loans take no place.
+- A loan's first day falls inside a membership of its patron, which covers its first and its last day. A loan with no
+  first day is refused.
+
+**Bringing an existing demo database up to date:**
+
+- Copy the `bttr.rules` line from `app.ini.example` into `app.ini`. Without it the app has no rules, and nothing reports
+  it (rules.md section 8).
+- The migrations were regenerated from scratch (the operator's ruling of 2026-11-28), so migrate refuses a database made
+  before this change.
+- Drop and recreate the database (`dropdb bttr_library`, then steps 2 and 4 to 8 above), migrate it, and load
+  `springfield.yaml`.
+
 ## Notes
 
 - **Where each table is** (`<t>` is the tenant's key):
   - books, authors and patrons are at `/tenant/<t>/book`, `/tenant/<t>/author` and `/tenant/<t>/patron`;
   - copies, holds and book_author (a book's authors) are under a book: `/tenant/<t>/book/<b>/copy`, and so on;
   - loans are under a copy, `/tenant/<t>/book/<b>/copy/<c>/loan`, with From and an inclusive To; a loan still out has
-    a blank To, and a loan that overlaps another of the same copy is refused;
+    a blank To, and a loan that overlaps another of the same copy is refused; each loan also has a due date, its first
+    day plus the loan period, and needs a membership of its patron covering its first day;
   - genres are at `/ref/genre?tenant=<t>`.
 - **How loans and holds are named:** by who and what. A loan is named by its copy and patron, a hold by its book and
   patron, and a copy by its book and barcode. A part through a reference shows that row's whole label, chained. A
