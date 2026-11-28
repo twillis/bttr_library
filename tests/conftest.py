@@ -19,13 +19,24 @@ JSON = {"Accept": "application/json"}
 HTML = {"Accept": "text/html"}
 
 
-@pytest.fixture
-def bttr_migrations():
-    """The migrations app.ini.example names, so the example ini is the one place the name is written."""
+def example_setting(name: str) -> str:
+    """A setting of app.ini.example's [app:main], so the example ini is the one place it is written."""
     ini = configparser.ConfigParser(interpolation=None)
     with EXAMPLE_INI.open() as text:
         ini.read_file(text)
-    return ini["app:main"]["bttr.migrations"]
+    return ini["app:main"][name]
+
+
+@pytest.fixture
+def bttr_migrations():
+    """The migrations app.ini.example names."""
+    return example_setting("bttr.migrations")
+
+
+@pytest.fixture
+def bttr_rules():
+    """The rules app.ini.example names (bttr_erp docs/guide/rules.md section 8), applied in every test."""
+    return example_setting("bttr.rules")
 
 
 def declared_tables() -> list[str]:
@@ -53,6 +64,14 @@ def librarian(signed_in, bttr_load_fixture) -> Librarian:
 def loans_of(tenant, loaded, book: str, copy: str) -> str:
     """The address of a copy's loans, from the local names of its book and the copy."""
     return f"/tenant/{tenant}/book/{loaded.keys[book]}/copy/{loaded.keys[copy]}/loan"
+
+
+def lend(app, path: str, patron_key, valid: str, due_on: str | None = None):
+    """Post a loan over JSON at a copy's loans address; the answer, a refusal included."""
+    values = {"patron_uid": str(patron_key), "valid": valid}
+    if due_on is not None:
+        values["due_on"] = due_on
+    return app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, expect_errors=True)
 
 
 def list_keys(app, path: str) -> set[str]:

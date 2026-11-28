@@ -18,6 +18,11 @@ CASES = [
     ("copy", under_hobbit("copy"), {"barcode": "0009"}),
     ("hold", under_hobbit("hold"), {"patron_uid": "bob"}),
     (
+        "membership",
+        lambda t, loaded: f"/tenant/{t}/patron/{loaded.keys['ann']}/membership",
+        {"valid": "[2028-01-01,2029-01-01)"},  # after Ann's fixture membership, so the two do not overlap
+    ),
+    (
         "loan",
         lambda t, loaded: loans_of(t, loaded, "pippi", "pippi-1"),
         {"patron_uid": "bob", "valid": "[2026-12-01,2026-12-15)"},
@@ -45,7 +50,10 @@ def test_a_librarian_adds_a_row_and_reads_its_page(librarian, table, address, va
 
 
 def test_every_declared_table_has_a_case():
-    assert set(declared_tables()) == {case[0] for case in CASES} | {"genre"}  # genre: test_genre.py
+    # genre: test_genre.py
+    # library_settings: Springfield's fixture holds its one row, so a second create is a 409 (settings.md section 6);
+    # test_rules.py edits it
+    assert set(declared_tables()) == {case[0] for case in CASES} | {"genre", "library_settings"}
 
 
 def test_a_loan_entered_from_and_to_on_its_page_is_listed_with_both_days(librarian):
