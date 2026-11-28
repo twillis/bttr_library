@@ -30,7 +30,7 @@ tables:
   - name: copy                      # a copy on the shelf, under its book
     archetype: entity
     parent: book
-    label: barcode
+    label: [book_uid, barcode]
     columns:
       - {name: barcode}
       - {name: shelf, optional: true}
@@ -44,19 +44,21 @@ tables:
       - {name: family_name}
       - {name: email, optional: true}
 
-  # Loans and holds have no label, so each is linked and crumbed by its key, every time. A label naming patron_uid
-  # would show the patron's key, not their name; `label: valid` would show the half-open range text, a different
-  # last day from the From and To the valid column shows beside it; and `label: note` would name only the holds that
-  # have a note. The row's own patron and valid columns say who and when.
+  # A loan is named by its copy and patron, "The Hobbit · 0001 · Ann Smith"; a hold by its book and patron,
+  # "Pippi Longstocking · Ann Smith"; a copy by its book and barcode, "The Hobbit · 0001". A part through a reference
+  # shows that row's whole label, set off by " · " (bttr_erp docs/guide/declaring-a-table.md, "A row's label").
+  # The loan's label leaves out valid: its From and To are shown beside it.
   - name: loan                      # a copy out to a patron, for a span of days; two loans of one copy never overlap
     archetype: period-fact
     parent: copy
+    label: [copy_uid, patron_uid]
     columns:
       - {name: patron_uid, references: patron}
 
   - name: hold                      # a patron waiting for a book; the top-level list is the hold queue
     archetype: entity
     parent: book
+    label: [book_uid, patron_uid]
     columns:
       - {name: patron_uid, references: patron}
       - {name: note, optional: true}

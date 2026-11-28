@@ -43,8 +43,10 @@ Patrons are records, not users: only the librarian signs in.
   - loans are under a copy, `/tenant/<t>/book/<b>/copy/<c>/loan`, with From and an inclusive To; a loan still out has
     a blank To, and a loan that overlaps another of the same copy is refused;
   - genres are at `/ref/genre?tenant=<t>`.
-- **How loans and holds are named:** they have no name of their own. A list shows each one's patron and dates beside a
-  link by its key. The declaration's comment says why.
+- **How loans and holds are named:** by who and what. A loan is named by its copy and patron, a hold by its book and
+  patron, and a copy by its book and barcode. A part through a reference shows that row's whole label, chained. A
+  loan's label has no dates; its From and To are shown beside it. The examples are in the comment above `loan` in
+  `bttr_library/declaration.yaml`.
 - **Genres:**
   - A librarian changes Springfield's genres with Add, Edit and Retire, not Relabel or Hide. They are the tenant's own
     rows, and relabel and hide are refused on those with 422 (bttr_erp `docs/guide/reference-data.md`, sections 2 to 4).
