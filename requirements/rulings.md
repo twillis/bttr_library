@@ -42,3 +42,4 @@ own rulings (`../bttr_erp/requirements/rulings.md`) hold here too, unless a line
 ## The library's rules (2026-11-28, run 135)
 
 - **2026-11-28** — The loan period sets a separate due date, kept apart from the loan's range; the range's To stays empty until the copy comes back, and a loan counts toward the limit until it is returned, overdue or not (his pick "A" to Q295; ERPNext and Odoo keep a due date apart from the return).
+- **2026-11-28** — A loan's due date is required; the loan table is dropped and recreated to add it, since nothing is deployed: "Just drop and recreate the table, there's no existing data right now" (his words, when the designer refused a new required column on a table that may hold rows).
