@@ -14,5 +14,5 @@ CREATE TABLE author (
 );
 COMMENT ON TABLE author IS 'bttr: label given_name family_name';
 CREATE VIEW summary_view__author AS
-SELECT author.author_uid, author.tenant_uid, author.given_name, author.family_name, author.created_at, author.updated_at, author.created_by, author.updated_by, author.deleted_at, author.deleted_by, nullif(concat_ws(' ', nullif(CAST(author.given_name AS TEXT), ''), nullif(CAST(author.family_name AS TEXT), '')), '') AS "$row_label"
+SELECT author.author_uid, author.tenant_uid, author.given_name, author.family_name, author.created_at, author.updated_at, author.created_by, author.updated_by, author.deleted_at, author.deleted_by, nullif(concat_ws(' ', nullif(CAST(author.given_name AS TEXT), ''), nullif(CAST(author.family_name AS TEXT), '')), '') AS "$row_label" 
 FROM author;

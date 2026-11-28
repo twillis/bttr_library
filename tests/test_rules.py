@@ -16,7 +16,6 @@ from conftest import JSON, lend, list_keys, loans_of
 
 OVER = {"/values/patron_uid": "has 2 open loans; this library lends at most 2"}
 OUTSIDE = {"/values/valid": "starts on a day no membership of this patron covers"}
-NO_FIRST_DAY = {"/values/valid": "needs a first day"}
 EDIT = "edit"  # a step (EDIT, the index of an earlier step's loan, the valid sent, the refusal)
 
 BOB_SECOND = ("bob", "hobbit-3", "[2026-11-25,)", "2026-12-16")  # Bob's second open loan, within the limit
@@ -29,9 +28,15 @@ def copy_loans(librarian, copy):
     return loans_of(librarian.tenant, librarian.loaded, copy.split("-")[0], copy)
 
 
+def key_of(answer):
+    """A create answer's key: state.key maps the table's one key column to its value."""
+    (key,) = answer.json["state"]["key"].values()
+    return str(key)
+
+
 def create(app, path, values):
     """Create a row over JSON; its key."""
-    return str(app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, status=201).json["state"]["key"])
+    return key_of(app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, status=201))
 
 
 def assert_refused(answer, fields):
@@ -49,7 +54,7 @@ def lend_step(app, path, patron_key, valid, expected, due_on=None):
         assert list_keys(app, path) == before
         return None
     assert answer.status_int == 201, answer.text
-    key = str(answer.json["state"]["key"])
+    key = key_of(answer)
     assert app.get(f"{path}/{key}", headers=JSON, status=200).json["due_on"] == expected
     return key
 
@@ -157,7 +162,8 @@ def test_a_patron_with_no_membership_is_refused_a_loan(librarian):
 NO_FIRST = {
     # defaults fill nothing, so the database refuses the null due_on in its own words: only the key is asserted
     "create": [("ann", "hobbit-3", "(,)", {"/values/due_on": ANY})],
-    "edit": [ANN_FIRST_DAY, (EDIT, 0, "(,2026-01-04)", NO_FIRST_DAY)],
+    # bttr refuses an edited range with no start first, in its own words (bttr_erp rulings, 2026-11-28)
+    "edit": [ANN_FIRST_DAY, (EDIT, 0, "(,2026-01-04)", {"/values/valid": "needs a start date"})],
 }
 
 

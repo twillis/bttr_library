@@ -15,3 +15,7 @@ CREATE TABLE hold (
     CONSTRAINT hold_book_uid_tenant_fk FOREIGN KEY (book_uid, tenant_uid) REFERENCES book (book_uid, tenant_uid),
     CONSTRAINT hold_patron_uid_tenant_fk FOREIGN KEY (patron_uid, tenant_uid) REFERENCES patron (patron_uid, tenant_uid)
 );
+COMMENT ON TABLE hold IS 'bttr: label book_uid patron_uid';
+CREATE VIEW summary_view__hold AS
+SELECT hold.hold_uid, hold.tenant_uid, hold.book_uid, hold.patron_uid, hold.note, hold.created_at, hold.updated_at, hold.created_by, hold.updated_by, hold.deleted_at, hold.deleted_by, nullif(concat_ws(' · ', nullif(nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), ''), ''), nullif(nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), ''), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), '') AS "$book", nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), '') AS "$patron" 
+FROM hold LEFT OUTER JOIN book AS book_1 ON book_1.book_uid = hold.book_uid AND book_1.tenant_uid = hold.tenant_uid LEFT OUTER JOIN patron AS patron_1 ON patron_1.patron_uid = hold.patron_uid AND patron_1.tenant_uid = hold.tenant_uid;

@@ -10,8 +10,10 @@ bttr.session.secret =
 # false sends the session cookie over plain HTTP, for serving on one's own machine.
 # Behind HTTPS it must be true (or remove the line: true is the default).
 bttr.session.secure = false
-# The app's migrations, as <package>:<folder>. tests/conftest.py names the same folder.
+# The app's migrations, as <package>:<folder>. tests/conftest.py reads this line.
 bttr.migrations = bttr_library:migrations
+# The app's rules on save, as <module>:<name> (bttr_erp docs/guide/rules.md). tests/conftest.py reads this line.
+bttr.rules = bttr_library.rules:RULES
 
 [server:main]
 use = egg:waitress#main
