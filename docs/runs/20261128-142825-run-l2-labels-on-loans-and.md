@@ -1,6 +1,6 @@
-# Run 132
+# Run 132: accepted
 
-*A change run, started 2026-11-28 14:28 UTC.*
+*A change run, started 2026-11-28 14:28 UTC, took 183m 30s, an estimated $6.08 of agent time.*
 
 ## The request
 
@@ -257,3 +257,497 @@ Notes never hold the dialogue open; the plan above is what is built. Reply with 
 ## Where it conflicts with them
 
 - The ask spells the loan 'Dune C-0042 · Ana Ruiz', but the operator's later pick in bttr_erp run 131 (R2) and bttr_erp's guide give 'Dune · C-0042 · Ana Ruiz'; the plan follows the ruling.
+
+## How it went
+
+| Step | Attempt | Result |
+|------|---------|--------|
+| dialogue_analyst | 1 | passed |
+| dialogue_planner | 1 | passed |
+| dialogue_architect | 1 | passed |
+| dialogue_check | 1 | passed |
+| dialogue_analyst | 2 | passed |
+| dialogue_planner | 2 | passed |
+| dialogue_architect | 2 | passed |
+| dialogue_check | 2 | passed |
+| baseline | 1 | passed |
+| write_tests | 1 | passed |
+| red | 1 | passed |
+| build | 1 | question |
+| build | 2 | passed |
+| test | 1 | passed |
+| architecture_review | 1 | passed |
+| document | 1 | passed |
+| converge | 1 | passed |
+| retro | 1 | passed |
+| finish | 1 | passed |
+
+**Outcome: accepted.** the tests pass and the review found the result matches the request, the plan and the ideals
+
+## The review: accept
+
+- Every step of the approved plan was built: the declaration's three labels and its new comment, verbatim; migration 0005 and last-generated.yaml exactly as the orchestrator measured (Q290), with no applied migration touched; the README note stating the rule with no examples; the parametrised label tests with str() key matching; the CHANGELOG entry; and the backlog entry moved to backlog-done.md naming L2.
+- All 20 new test cases failed before the build and all 44 tests pass after it, including the committed-migrations, pages and fixture guards.
+- The one thing beyond the plan is a new 'Tidies' section in docs/backlog.md. Decide at merge whether to keep it.
+- Test coverage gap: on a record page the test accepts the label in either the crumb or the title, so a crumb that still showed a key would pass as long as the title showed the label. The ask names crumbs explicitly, so consider a crumb-specific check in a later request.
+- No test shows a select (a choice) listing copies by the new label. The plan's reason holds, since no table refers to a loan or a hold, but the copy select is untested here.
+
+## Sprint review
+
+For the operator at merge: what to take into the next request.
+
+### Unbuilt
+
+- none
+
+### Requirement changes proposed
+
+- docs/backlog.md gained a new section, 'Tidies (found by run 20261128-142825-run-l2-labels-on-loans-and)', with three entries: two test tidies and a warning that the comment's examples can drift. The plan's only backlog change was moving the closed entry ('No other step changes the backlog'). This adds backlog items the plan did not approve; keep or drop them at merge.
+
+### Ideals reported broken
+
+- none
+
+### Implementation details
+
+- Test 3 checks that the label is one element's whole text (regex `>\s*label\s*<`) instead of 'the page's text contains the expected label'. This follows the plan check's note about the crumb separator, and it is stricter than the plan.
+- tests/test_labels.py defines its own helpers (`under`, `table_of`, `is_key`) and a parallel `IDS` list for test ids. The plan said no new helper goes into conftest.py, so they live in the test file.
+- The CHANGELOG entry also names migration 0005 and the run's full id. The plan asked only for who-and-what and the three examples, which are there.
+- docs/backlog-done.md gained a heading 'bttr_erp lacks (found by run 125 ...)' above the moved entry, plus a line naming this run (L2). The plan asked only that the entry be moved, naming L2.
+
+### Architect's warnings
+
+- The comment above `loan` in bttr_library/declaration.yaml quotes Springfield's titles, barcodes and names, and last-generated.yaml copies it; when springfield.yaml or a label changes, update the comment in the same run and rerun the designer, or the two drift apart (ideal: layers that absorb change).
+
+### Architect's suggestions
+
+- In tests/test_labels.py, give each case its id with pytest.param(..., id=...) and drop the IDS list, so adding a case is one edit, not two lists kept in step by position (ideal: code a newcomer can follow; parametrised tests).
+- tests/test_labels.py's table_of and is_key repeat conftest.list_keys's rule for a list's table and a row's key; move them to tests/conftest.py and have list_keys use them, so the rule is written once (ideal: impeccably organized; priority: repeated code).
+
+## What changed
+
+Run L2 names loans, holds and copies by who and what instead of by key, in every list, get, crumb and page. A copy reads "The Hobbit · 0001" (book and barcode), a loan "The Hobbit · 0001 · Ann Smith" (copy and patron), and a hold "Pippi Longstocking · Ann Smith" (book and patron). A loan's label carries no dates; its From and To are shown beside it. The change is in bttr_library/declaration.yaml, a generated migration 0005 (its up and down files, with last-generated.yaml updated from the designer's measured output), the README's naming note, and a new tests/test_labels.py. The factory measured 44 tests passing after the build, and coverage at 100%. The migration's generated SQL has lines over the 120-character limit (the smell report lists eight), so they are generated output, not hand-written code. I added one CHANGELOG entry under run 125's note and left its "no label" text as history. The run 125 note in CHANGELOG.md is superseded, not edited. I did not change docs/backlog.md or docs/backlog-done.md: they are the architect's to close. The working tree does already carry a diff to both: backlog-done.md records the closed entry, and backlog.md gains a new "Tidies" section that the plan did not call for. The factory will undo those changes, so the architect should expect to redo the closure and decide whether the tidies belong there. Not in this run: the library's rules (loan limit, loan period, memberships), and search by a chained label.
+
+## Smells
+
+Measured by the factory and reported, never a reason a step went back: tidy them at merge or in a later tidy.
+
+- build (attempt 2), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0005-label-copy-and-2-more.down.sql:1 (283), bttr_library/migrations/0005-label-copy-and-2-more.down.sql:9 (343), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:1 (283), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:7 (453), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:10 (658), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:11 (234), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:13 (883), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:14 (342)
+
+## What the factory measured
+
+- The tests after the build, as the factory ran them (test, attempt 1): passed. The test command's last line: `44 passed, 2 warnings in 15.04s`
+- Lines of tests this run added: 73; the codebase's budget for one run: 300, so within it.
+- Lines of tests this run removed or rewrote: 0; test files deleted: none. A test cut removes lines: none were cut only if this is 0.
+- Smells found: build (attempt 2), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0005-label-copy-and-2-more.down.sql:1 (283), bttr_library/migrations/0005-label-copy-and-2-more.down.sql:9 (343), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:1 (283), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:7 (453), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:10 (658), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:11 (234), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:13 (883), bttr_library/migrations/0005-label-copy-and-2-more.up.sql:14 (342)
+- Coverage: 100.0% before, 100.0% after (+0.0).
+
+## Coverage
+
+Coverage: 100.0% before, 100.0% after (+0.0).
+
+## The tests before and after the build
+
+### Before the build
+
+```text
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_a_list_names_each_row_by_its_label[copy-under-book] ___________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc939897f0>, tenant=UUID('4b38248c-734c-42ac-b5cc-b8e...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('fa4d96aa-0c9e-4933-ae41-b91cc50b9bf6'))), skipped=()))
+address = <function under.<locals>.<lambda> at 0x78fc93aebe20>
+local = 'hobbit-1', label = 'The Hobbit · 0001'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert '0001' == 'The Hobbit · 0001'
+E         
+E         - The Hobbit · 0001
+E         + 0001
+
+tests/test_labels.py:45: AssertionError
+___________ test_a_list_names_each_row_by_its_label[loan-under-copy] ___________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc932e0410>, tenant=UUID('ffa81b33-47bd-490f-bf0f-2f5...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('da781926-e577-422b-b6af-bd2bce85c0b9'))), skipped=()))
+address = <function <lambda> at 0x78fc93aebec0>, local = 'ann-hobbit-1'
+label = 'The Hobbit · 0001 · Ann Smith'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'e7af3b19-549...-864d65448a7d' == 'The Hobbit ·...1 · Ann Smith'
+E         
+E         - The Hobbit · 0001 · Ann Smith
+E         + e7af3b19-5495-4b90-9f10-864d65448a7d
+
+tests/test_labels.py:45: AssertionError
+___________ test_a_list_names_each_row_by_its_label[loan-top-level] ____________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc92f92210>, tenant=UUID('080ef65b-5df7-4d95-9cf9-577...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('356a1155-d32d-4445-833d-efd08e84cb3f'))), skipped=()))
+address = <function <lambda> at 0x78fc93aebf60>, local = 'bob-hobbit-2'
+label = 'The Hobbit · 0002 · Bob Jones'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert '356a1155-d32...-efd08e84cb3f' == 'The Hobbit ·...2 · Bob Jones'
+E         
+E         - The Hobbit · 0002 · Bob Jones
+E         + 356a1155-d32d-4445-833d-efd08e84cb3f
+
+tests/test_labels.py:45: AssertionError
+___________ test_a_list_names_each_row_by_its_label[hold-under-book] ___________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc939e9f30>, tenant=UUID('02406172-960d-4520-bd34-2a0...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('a605e767-3332-4508-bae3-797bc9f88217'))), skipped=()))
+address = <function under.<locals>.<lambda> at 0x78fc9392c040>
+local = 'ann-pippi', label = 'Pippi Longstocking · Ann Smith'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'Large print' == 'Pippi Longst...g · Ann Smith'
+E         
+E         - Pippi Longstocking · Ann Smith
+E         + Large print
+
+tests/test_labels.py:45: AssertionError
+_____________ test_a_list_names_each_row_by_its_label[hold-queue] ______________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc92cae9e0>, tenant=UUID('e252b8e0-f210-4e10-9d0b-1d8...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('bc1e4022-2857-4465-9b19-7a5ea4f0fc15'))), skipped=()))
+address = <function <lambda> at 0x78fc9392c0e0>, local = 'ann-pippi'
+label = 'Pippi Longstocking · Ann Smith'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'Large print' == 'Pippi Longst...g · Ann Smith'
+E         
+E         - Pippi Longstocking · Ann Smith
+E         + Large print
+
+tests/test_labels.py:45: AssertionError
+_________ test_a_get_names_the_row_by_the_same_label[copy-under-book] __________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc92088cb0>, tenant=UUID('dc02041f-4bc2-4067-9308-713...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('7cb45b68-d3e0-4240-a86b-7f921bc7d5ec'))), skipped=()))
+address = <function under.<locals>.<lambda> at 0x78fc93aebe20>
+local = 'hobbit-1', label = 'The Hobbit · 0001'
+
+    
+… 775 lines left out …
+d0ff7472495f">Large print</a></td>
+E               <td>Ann Smith</td>
+E               <td>Large print</td>
+E             </tr>
+E           </tbody>
+E         </table>
+E         
+E           </main>
+E         </body>
+E         </html>
+E       assert None
+E        +  where None = <function search at 0x78fc9748b4c0>('>\\s*Pippi\\ Longstocking\\ ·\\ Ann\\ Smith\\s*<', '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...\n      <td>Ann Smith</td>\n      <td>Large print</td>\n    </tr>\n  </tbody>\n</table>\n\n  </main>\n</body>\n</html>')
+E        +    where <function search at 0x78fc9748b4c0> = re.search
+E        +    and   '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...\n      <td>Ann Smith</td>\n      <td>Large print</td>\n    </tr>\n  </tbody>\n</table>\n\n  </main>\n</body>\n</html>' = <200 OK text/html body=b'\n<!doct...tml>'/2466>.text
+
+tests/test_labels.py:73: AssertionError
+________________ test_a_page_shows_the_label[hold-queue-record] ________________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc933b6780>, tenant=UUID('99bb9f77-d63b-4a81-88c6-f94...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('a088cb05-9d4d-489e-b2a6-b273e6b36bd2'))), skipped=()))
+address = <function <lambda> at 0x78fc9392c0e0>, local = 'ann-pippi'
+label = 'Pippi Longstocking · Ann Smith', page = 'record'
+
+    @pytest.mark.parametrize("page", ["record", "list"])
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_page_shows_the_label(librarian, address, local, label, page):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        if page == "record":
+            path = f"{path}/{loaded.keys[local]}"
+    
+        answer = app.get(path, headers=HTML, status=200)
+    
+        assert answer.content_type == "text/html"
+        # The label is one element's whole text (the row's link, a crumb or the title), so a crumb trail that happens to
+        # join "The Hobbit" and "0001" with its own separator does not pass for the copy's label.
+>       assert re.search(rf">\s*{re.escape(label)}\s*<", answer.text), answer.text
+E       AssertionError: 
+E         <!doctype html>
+E         <html lang="en">
+E         <head>
+E           <meta charset="utf-8">
+E           <meta name="viewport" content="width=device-width, initial-scale=1">
+E           <title>Large print - bttr</title>
+E           <link rel="stylesheet" href="/static/bttr.css">
+E         </head>
+E         <body>
+E           <header>
+E             <nav class="site">
+E               <a href="/me">Home</a>
+E               <a href="/ref?tenant=99bb9f77-d63b-4a81-88c6-f94aad492905">Reference data</a>
+E               <form id="sign-out" method="post" action="/sign-out">
+E           <input type="hidden" name="csrf_token" value="c69a8220f588425f8cd689a4976e211c">
+E           <button type="submit">Sign out</button>
+E         </form>
+E             </nav>
+E             <nav class="crumbs" aria-label="Where this is">
+E               <ol>
+E                 <li><a href="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905">Tenant 2ca9687e1b53</a></li>
+E                 <li><a href="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905/hold">Hold</a></li>
+E                 <li aria-current="page">Large print</li>
+E               </ol>
+E             </nav>
+E           </header>
+E           <main>
+E             <h1>Large print</h1>
+E             
+E         <p class="actions"><a href="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905/hold/d46f8b58-971a-4de5-a2ba-2659ccba2b2c/@@form">Edit</a></p>
+E         <dl class="record">
+E           <dt>Book</dt>
+E           <dd><a href="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905/book/c734a315-a50c-43b9-ae53-d319a02d40ba">Pippi Longstocking</a></dd>
+E           <dt>Patron</dt>
+E           <dd><a href="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905/patron/0a8def4c-7fdf-4f72-a32d-e4e4497b5a8f">Ann Smith</a></dd>
+E           <dt>Note</dt>
+E           <dd>Large print</dd>
+E           <dt>Created by</dt>
+E           <dd>0ecba4f6b6a1@example.org</dd>
+E           <dt>Updated by</dt>
+E           <dd>0ecba4f6b6a1@example.org</dd>
+E         </dl>
+E         <details class="remove">
+E           <summary>Remove</summary>
+E           <form id="remove" method="post" action="/tenant/99bb9f77-d63b-4a81-88c6-f94aad492905/hold/d46f8b58-971a-4de5-a2ba-2659ccba2b2c/@@remove">
+E           <input type="hidden" name="csrf_token" value="c69a8220f588425f8cd689a4976e211c">
+E           <button type="submit">Remove</button>
+E         </form>
+E         </details>
+E         
+E           </main>
+E         </body>
+E         </html>
+E       assert None
+E        +  where None = <function search at 0x78fc9748b4c0>('>\\s*Pippi\\ Longstocking\\ ·\\ Ann\\ Smith\\s*<', '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...588425f8cd689a4976e211c">\n  <button type="submit">Remove</button>\n</form>\n</details>\n\n  </main>\n</body>\n</html>')
+E        +    where <function search at 0x78fc9748b4c0> = re.search
+E        +    and   '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...588425f8cd689a4976e211c">\n  <button type="submit">Remove</button>\n</form>\n</details>\n\n  </main>\n</body>\n</html>' = <200 OK text/html body=b'\n<!doct...tml>'/1924>.text
+
+tests/test_labels.py:73: AssertionError
+_________________ test_a_page_shows_the_label[hold-queue-list] _________________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x78fc92f3def0>, tenant=UUID('c2bcb441-339a-493b-9c66-a07...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('817152eb-e3c4-4424-af30-76ae745deb46'))), skipped=()))
+address = <function <lambda> at 0x78fc9392c0e0>, local = 'ann-pippi'
+label = 'Pippi Longstocking · Ann Smith', page = 'list'
+
+    @pytest.mark.parametrize("page", ["record", "list"])
+    @pytest.mark.parametrize(("address", "local", "label"), CASES, ids=IDS)
+    def test_a_page_shows_the_label(librarian, address, local, label, page):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        if page == "record":
+            path = f"{path}/{loaded.keys[local]}"
+    
+        answer = app.get(path, headers=HTML, status=200)
+    
+        assert answer.content_type == "text/html"
+        # The label is one element's whole text (the row's link, a crumb or the title), so a crumb trail that happens to
+        # join "The Hobbit" and "0001" with its own separator does not pass for the copy's label.
+>       assert re.search(rf">\s*{re.escape(label)}\s*<", answer.text), answer.text
+E       AssertionError: 
+E         <!doctype html>
+E         <html lang="en">
+E         <head>
+E           <meta charset="utf-8">
+E           <meta name="viewport" content="width=device-width, initial-scale=1">
+E           <title>Hold - bttr</title>
+E           <link rel="stylesheet" href="/static/bttr.css">
+E         </head>
+E         <body>
+E           <header>
+E             <nav class="site">
+E               <a href="/me">Home</a>
+E               <a href="/ref?tenant=c2bcb441-339a-493b-9c66-a0771230c498">Reference data</a>
+E               <form id="sign-out" method="post" action="/sign-out">
+E           <input type="hidden" name="csrf_token" value="87811ca36d094c32a3ca94eff170867e">
+E           <button type="submit">Sign out</button>
+E         </form>
+E             </nav>
+E             <nav class="crumbs" aria-label="Where this is">
+E               <ol>
+E                 <li><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498">Tenant bf1f7259bfae</a></li>
+E                 <li aria-current="page">Hold</li>
+E               </ol>
+E             </nav>
+E           </header>
+E           <main>
+E             <h1>Hold</h1>
+E             
+E         <p class="actions"><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold/@@form">New</a></p>
+E         <form id="filter" method="get" action="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold">
+E           <label>Row label <input type="text" name="$row_label__~" value=""></label>
+E           <label>Book <input type="text" name="$book__~" value=""></label>
+E           <label>Patron <input type="text" name="$patron__~" value=""></label>
+E           <label>Note <input type="text" name="note__~" value=""></label>
+E           <button type="submit">Filter</button>
+E         </form>
+E         <p class="summary">rows 1 to 1 of 1</p>
+E         <table>
+E           <thead>
+E             <tr>
+E               <th scope="col"><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold?%24sort=%24row_label">Row label</a></th>
+E               <th scope="col"><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold?%24sort=%24book">Book</a></th>
+E               <th scope="col"><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold?%24sort=%24patron">Patron</a></th>
+E               <th scope="col"><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold?%24sort=note">Note</a></th>
+E             </tr>
+E           </thead>
+E           <tbody>
+E             <tr>
+E               <td><a href="/tenant/c2bcb441-339a-493b-9c66-a0771230c498/hold/c62b4896-bc90-47b1-b22b-83cc79ae143f">Large print</a></td>
+E               <td>Pippi Longstocking</td>
+E               <td>Ann Smith</td>
+E               <td>Large print</td>
+E             </tr>
+E           </tbody>
+E         </table>
+E         
+E           </main>
+E         </body>
+E         </html>
+E       assert None
+E        +  where None = <function search at 0x78fc9748b4c0>('>\\s*Pippi\\ Longstocking\\ ·\\ Ann\\ Smith\\s*<', '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...\n      <td>Ann Smith</td>\n      <td>Large print</td>\n    </tr>\n  </tbody>\n</table>\n\n  </main>\n</body>\n</html>')
+E        +    where <function search at 0x78fc9748b4c0> = re.search
+E        +    and   '\n<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-...\n      <td>Ann Smith</td>\n      <td>Large print</td>\n    </tr>\n  </tbody>\n</table>\n\n  </main>\n</body>\n</html>' = <200 OK text/html body=b'\n<!doct...tml>'/2204>.text
+
+tests/test_labels.py:73: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/132/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/132/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[copy-under-book]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[loan-under-copy]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[loan-top-level]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[hold-under-book]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[hold-queue]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[copy-under-book]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[loan-under-copy]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[loan-top-level]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[hold-under-book]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[hold-queue]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[copy-under-book-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[copy-under-book-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[loan-under-copy-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[loan-under-copy-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[loan-top-level-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[loan-top-level-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[hold-under-book-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[hold-under-book-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[hold-queue-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[hold-queue-list] - A...
+20 failed, 2 warnings in 5.68s
+```
+
+### After the build
+
+```text
+............................................                             [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/132/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/132/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.14-final-0 _______________
+
+Coverage JSON written to file coverage.json
+44 passed, 2 warnings in 15.04s
+```
+
+## Time and cost
+
+| Step | Attempt | Model | Outcome | Minutes | Cost |
+|------|---------|-------|---------|---------|------|
+| dialogue_analyst | 1 | standard | passed | 0.6 | $0.33 |
+| dialogue_planner | 1 | standard | passed | 2.3 | $1.05 |
+| dialogue_architect | 1 | standard | passed | 1.3 | $0.54 |
+| dialogue_check | 1 | standard | passed | 1.3 | $0.60 |
+| dialogue_analyst | 2 | standard | passed | 0.2 | $0.20 |
+| dialogue_planner | 2 | standard | passed | 1.0 | $0.40 |
+| dialogue_architect | 2 | standard | passed | 0.4 | $0.30 |
+| dialogue_check | 2 | standard | passed | 1.6 | $0.69 |
+| baseline | 1 | - | passed | 0.2 | $0.00 |
+| write_tests | 1 | standard | passed | 0.9 | $0.39 |
+| red | 1 | - | passed | 0.1 | $0.00 |
+| build | 1 | standard | question | 0.3 | $0.30 |
+| build | 2 | standard | passed | 0.7 | $0.42 |
+| test | 1 | - | passed | 0.3 | $0.00 |
+| architecture_review | 1 | standard | passed | 0.9 | $0.45 |
+| document | 1 | light | passed | 0.2 | $0.01 |
+| converge | 1 | standard | passed | 0.6 | $0.39 |
+| retro | 1 | light | passed | 1.2 | $0.02 |
+| finish | 1 | - | passed | 0.0 | $0.00 |
+
+Total: 14.1 minutes of steps, $6.08.
+Waiting for the operator, and between steps: 5.8 minutes.
+The dialogue's speakers: $4.11 in all, the sum of their rows above.
+
+## Commits on the run's branch
+
+- `fcd232f Plan: Run L2: labels on loans and holds`
+- `a8a946c Tests: tests/test_labels.py checks that a copy reads 'The Hobbit ·…`
+- `2f7b137 Build: Wrote bttr_erp's designer output for the new declaration…`
+- `eb9775c Backlog: A small, well-placed change: the labels sit in the…`
+- `37b6c84 Docs: Run L2 names loans, holds and copies by who and what instead of…`
+- `716afdd Retro: The sprint converged: every planned step was built, 44 tests…`
