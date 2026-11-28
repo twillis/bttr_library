@@ -1,6 +1,6 @@
-# Run 135
+# Run 135: accepted
 
-*A change run, started 2026-11-28 20:44 UTC.*
+*A change run, started 2026-11-28 20:44 UTC, took 50m 22s, an estimated $17.38 of agent time.*
 
 ## The request
 
@@ -637,3 +637,547 @@ Notes never hold the dialogue open; the plan above is what is built. Reply with 
 - Python's paradigms: a TableRules subclass, plain functions, dict merging, isinstance for the date check.
 - Parametrised tests: the due-date, limit, membership and no-first-day cases are each one table of cases.
 - Prior art: the rules follow Frappe's tutorial and ERPNext/Odoo's separate due date. Cases they do not handle (membership edits after lending, concurrent saves) are left out and noted, and a loan with no first day is refused in one line.
+
+## How it went
+
+| Step | Attempt | Result |
+|------|---------|--------|
+| dialogue_analyst | 1 | passed |
+| dialogue_planner | 1 | passed |
+| dialogue_architect | 1 | passed |
+| dialogue_check | 1 | passed |
+| merge_questions | 1 | passed |
+| dialogue_analyst | 2 | passed |
+| dialogue_planner | 2 | passed |
+| dialogue_architect | 2 | passed |
+| dialogue_check | 2 | passed |
+| dialogue_analyst | 3 | passed |
+| dialogue_planner | 3 | passed |
+| dialogue_architect | 3 | passed |
+| dialogue_check | 3 | passed |
+| dialogue_analyst | 4 | passed |
+| dialogue_planner | 4 | passed |
+| dialogue_architect | 4 | passed |
+| dialogue_check | 4 | passed |
+| dialogue_analyst | 5 | passed |
+| dialogue_planner | 5 | passed |
+| dialogue_architect | 5 | passed |
+| dialogue_check | 5 | passed |
+| recheck_plan | 1 | passed |
+| baseline | 1 | passed |
+| write_tests | 1 | passed |
+| red | 1 | passed |
+| build | 1 | question |
+| build | 2 | passed |
+| test | 1 | check: tests_pass (failed: tests.test_rules::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[open], tests.test_rules::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[a-sent-due-date-is-kept], tests.test_rules::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[closed], tests.test_rules::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[after-the-admin-sets-7-days], tests.test_rules::test_a_tenant_with_no_settings_row_lends_for_the_declared_14_days and 10 more) |
+| build | 3 | check: verdict (tests/test_rules.py lend_step (line 52) builds the loan's address from str(answer.json['state']['key']), but bttr's create answers state.key as a mapping such…) |
+| mend_tests | 1 | passed |
+| test | 2 | check: tests_pass (failed: tests.test_rules::test_a_loan_with_no_first_day_is_refused[edit]) |
+| test | 3 | passed |
+| architecture_review | 1 | passed |
+| document | 1 | passed |
+| converge | 1 | passed |
+| retro | 1 | passed |
+| finish | 1 | passed |
+
+**Outcome: accepted.** the tests pass and the review found the result matches the request, the plan and the ideals
+
+## The review: accept
+
+- Every file the plan names was changed as planned: the declaration, the 21 regenerated migration files (spot-checked against the orchestrator's measured output, trailing spaces included, with no 0005 left), rules.py, app.ini.example, the fixture, the README, the migrations README, the CHANGELOG and the backlog.
+- All test cases the plan lists for due dates, the limit, memberships, no first day and both refusals at once are present, and the full suite passes: 66 tests.
+- The rule's own 'needs a first day' message is never reached or tested, because bttr refuses a range with no start on an edit first. Decide at merge whether to ask bttr_erp to refuse it on a create too and then remove the branch, as the backlog proposes.
+- tests/test_rules.py builds its cases from positional tuples, with an EDIT marker, index references to earlier steps and None placeholders. To read a case you must count positions; give lends and edits small named step types, as the backlog already suggests.
+
+## Sprint review
+
+For the operator at merge: what to take into the next request.
+
+### Unbuilt
+
+- none
+
+### Requirement changes proposed
+
+- none
+
+### Ideals reported broken
+
+- Code a competent newcomer can read top to bottom (ideal 2): tests/test_rules.py's run() reads steps as positional tuples, with an EDIT sentinel, made[which] index references and None placeholders, so a case such as (EDIT, 1, "[2026-11-26,)", OVER) can only be followed by counting positions.
+
+### Implementation details
+
+- tests/test_rules.py 'No first day' edit case asserts bttr's own refusal '/values/valid: needs a start date' instead of the plan's 'needs a first day', because bttr refuses an edited range with no start before the rule runs; the loan is still refused at the planned field.
+- bttr_library/rules.py keeps the planned 'needs a first day' branch of LoanRules.not_a_member, but it is now unreachable (bttr refuses on an edit first; the database's NOT NULL on due_on refuses on a create) and no test exercises it; the backlog records asking bttr_erp to refuse a missing start on a create and then dropping the branch.
+- The fixture's genre comment lost one alignment space; test_pages.py splits the library_settings comment over two lines; the backlog gains extra warnings and suggestions beyond the planned notes.
+- The declaration's due_on comment line and the generated summary-view lines exceed the line length; they are what the plan specified or the designer's output, so they are smells only.
+
+### Architect's warnings
+
+- A loan with no first day is refused by bttr on an edit and at /values/due_on on a create, so `LoanRules.not_a_member`'s 'needs a first day' branch in bttr_library/rules.py cannot be reached and the create refusal names a field the form does not require; ask bttr_erp to refuse an empty start on a create as it does on an edit, then delete the branch.
+
+### Architect's suggestions
+
+- Ask bttr_erp for a loud failure or a startup line when app.ini lacks bttr.rules, since without it the app lends with no limit and says nothing (rules.md section 8; B6).
+- In bttr_library/rules.py, name bttr's key `loan_uid` once instead of spelling it in two places, so a change in how bttr names keys is one edit (B1).
+- In tests/test_rules.py, give lend and edit steps small named types instead of positional tuples and `made[which]` lookups by index (the readability ideal).
+- Have tests/test_overlap.py `post_loan` call conftest's `lend`, and move the before-and-after `list_keys` check it shares with test_rules.py `lend_step` into tests/conftest.py.
+- In tests/test_rules.py `copy_loans`, stop finding a copy's book by splitting its fixture name at '-'; pass the book or look it up in a map, as test_overlap.py does.
+
+## What changed
+
+Run L3 adds Springfield's lending rules, applied on every save by bttr_library/rules.py. The admin sets the loan period and loan limit in a settings table with one row per tenant; a tenant with no row gets 14 days and 5 loans. Librarians record each patron's memberships, which cover their first and last day. A new loan gets a required due_on, its first day plus the loan period, unless one is sent. A patron's open loans (blank To, overdue or not) must stay within the limit, and returned loans take no place. A loan's first day must fall inside a membership of its patron, and a loan with no first day is refused. Springfield's fixture gains its settings row, two memberships and the due dates the rule gives its loans. app.ini.example gains the bttr.rules line, which an existing app.ini must copy in, or the app runs with no rules and nothing reports it. The migrations are regenerated from scratch: 21 files, with 0005-label-copy-and-2-more gone and copy and hold carrying their labels from 0003. A database made before this run must be dropped, recreated and migrated again. The factory's test run passed (66 passed, 2 warnings). The run added 221 test lines against a budget of 300, cut none, and deleted no test files. Coverage fell from 100.0% to 90.5%, more than one point, so the new rule paths are not all exercised. Ten generated SQL lines exceed the 120-character limit; they are the designer's output and are left as written. The operator should compare the regenerated migrations byte for byte against the measured output at merge.
+
+## Smells
+
+Measured by the factory and reported, never a reason a step went back: tidy them at merge or in a later tidy.
+
+- build (attempt 2), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: README.md:45 (121), bttr_library/declaration.yaml:51 (162), bttr_library/migrations/0001-library_settings.down.sql:1 (247), bttr_library/migrations/0001-library_settings.up.sql:1 (247), bttr_library/migrations/0002-membership.down.sql:1 (246), bttr_library/migrations/0002-membership.up.sql:1 (246), bttr_library/migrations/0002-membership.up.sql:14 (127), bttr_library/migrations/0002-membership.up.sql:15 (137), bttr_library/migrations/0002-membership.up.sql:18 (164), bttr_library/migrations/0002-membership.up.sql:21 (1284), bttr_library/migrations/0002-membership.up.sql:22 (146), bttr_library/migrations/0003-copy.up.sql:19 (453), bttr_library/migrations/0003-hold.up.sql:20 (658), bttr_library/migrations/0003-hold.up.sql:21 (234), bttr_library/migrations/0004-loan.up.sql:24 (896), bttr_library/migrations/0004-loan.up.sql:25 (342), bttr_library/migrations/last-generated.yaml:51 (162)
+- test (attempt 3), coverage_holds: coverage 100.0% before, 90.5% after (-9.5); it fell by more than 1 points; most: 
+
+## What the factory measured
+
+- The tests after the build, as the factory ran them (test, attempt 3): passed. The test command's last line: `66 passed, 2 warnings in 30.88s`
+- Lines of tests this run added: 221; the codebase's budget for one run: 300, so within it.
+- Lines of tests this run removed or rewrote: 5; test files deleted: none. A test cut removes lines: none were cut only if this is 0.
+- Smells found: build (attempt 2), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: README.md:45 (121), bttr_library/declaration.yaml:51 (162), bttr_library/migrations/0001-library_settings.down.sql:1 (247), bttr_library/migrations/0001-library_settings.up.sql:1 (247), bttr_library/migrations/0002-membership.down.sql:1 (246), bttr_library/migrations/0002-membership.up.sql:1 (246), bttr_library/migrations/0002-membership.up.sql:14 (127), bttr_library/migrations/0002-membership.up.sql:15 (137), bttr_library/migrations/0002-membership.up.sql:18 (164), bttr_library/migrations/0002-membership.up.sql:21 (1284), bttr_library/migrations/0002-membership.up.sql:22 (146), bttr_library/migrations/0003-copy.up.sql:19 (453), bttr_library/migrations/0003-hold.up.sql:20 (658), bttr_library/migrations/0003-hold.up.sql:21 (234), bttr_library/migrations/0004-loan.up.sql:24 (896), bttr_library/migrations/0004-loan.up.sql:25 (342), bttr_library/migrations/last-generated.yaml:51 (162); test (attempt 3), coverage_holds: coverage 100.0% before, 90.5% after (-9.5); it fell by more than 1 points; most: 
+- Coverage: 100.0% before, 90.5% after (-9.5).
+
+## Coverage
+
+Coverage: 100.0% before, 90.5% after (-9.5).
+
+## The tests before and after the build
+
+### Before the build
+
+```text
+EEEEEEEEEEEEEFEEEEEEEEEEEEEEEEEEEE                                       [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_the_first_load_loads_every_row_and_skips_none _____
+
+request = <SubRequest 'bttr_settings' for <Function test_the_first_load_loads_every_row_and_skips_none>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_659847284fc3?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+___ ERROR at setup of test_a_second_load_skips_every_row_and_keeps_the_keys ____
+
+request = <SubRequest 'bttr_settings' for <Function test_a_second_load_skips_every_row_and_keeps_the_keys>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_0f5b816d5252?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_________ ERROR at setup of test_the_loan_still_out_has_an_open_range __________
+
+request = <SubRequest 'bttr_settings' for <Function test_the_loan_still_out_has_an_open_range>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_00efe8cba48d?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_each_fixture_loan_is_due_its_first_day_plus_springfields_21_days[ended] _
+
+request = <SubRequest 'bttr_settings' for <Function test_each_fixture_loan_is_due_its_first_day_plus_springfields_21_days[ended]>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_ef393b1f0792?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTT
+… 1005 lines left out …
+rary-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_____ ERROR at setup of test_a_patron_with_no_membership_is_refused_a_loan _____
+
+request = <SubRequest 'bttr_settings' for <Function test_a_patron_with_no_membership_is_refused_a_loan>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_0bb60a5dd07b?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+______ ERROR at setup of test_a_loan_with_no_first_day_is_refused[create] ______
+
+request = <SubRequest 'bttr_settings' for <Function test_a_loan_with_no_first_day_is_refused[create]>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_051447047857?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_______ ERROR at setup of test_a_loan_with_no_first_day_is_refused[edit] _______
+
+request = <SubRequest 'bttr_settings' for <Function test_a_loan_with_no_first_day_is_refused[edit]>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_a3a65bfa64cd?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields _
+
+request = <SubRequest 'bttr_settings' for <Function test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields>>
+bttr_database_url = 'postgresql+psycopg://bttr@/t_4c5f89bad4da?host=/tmp/pg_6wbevi4'
+bttr_migrations = 'bttr_library:migrations'
+
+    @pytest.fixture
+    def bttr_settings(request, bttr_database_url, bttr_migrations):
+        """The app's settings for the test. The cookie goes over plain HTTP, since WebTest sends no HTTPS.
+    
+        `bttr_rules` is read through `request`, not as a parameter: a test module that imports the plugin's fixtures by
+        name, instead of `pytest_plugins`, may leave it out, and then has no rules, its default."""
+        settings = {"sqlalchemy.url": bttr_database_url, SECRET: TEST_SECRET, SECURE: "false"}
+        if bttr_migrations is not None:
+            settings[MIGRATIONS] = bttr_migrations
+>       app_rules = _rules_named(request)
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../projects/2026_projects/src/bttr_erp/bttr_erp/testing.py:169: in _rules_named
+    return request.getfixturevalue("bttr_rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:39: in bttr_rules
+    return example_setting("bttr.rules")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:27: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.rules'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.rules'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+=================================== FAILURES ===================================
+_____________________ test_every_declared_table_has_a_case _____________________
+
+    def test_every_declared_table_has_a_case():
+        # genre: test_genre.py
+        # library_settings: Springfield's fixture holds its one row, so a second create is a 409 (settings.md section 6);
+        # test_rules.py edits it
+>       assert set(declared_tables()) == {case[0] for case in CASES} | {"genre", "library_settings"}
+E       AssertionError: assert {'author', 'b..., 'hold', ...} == {'author', 'b..., 'hold', ...}
+E         
+E         Extra items in the right set:
+E         'membership'
+E         'library_settings'
+E         Use -v to get more diff
+
+tests/test_pages.py:56: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/135/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/135/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_pages.py::test_every_declared_table_has_a_case - AssertionE...
+ERROR tests/test_fixture.py::test_the_first_load_loads_every_row_and_skips_none
+ERROR tests/test_fixture.py::test_a_second_load_skips_every_row_and_keeps_the_keys
+ERROR tests/test_fixture.py::test_the_loan_still_out_has_an_open_range - KeyE...
+ERROR tests/test_fixture.py::test_each_fixture_loan_is_due_its_first_day_plus_springfields_21_days[ended]
+ERROR tests/test_fixture.py::test_each_fixture_loan_is_due_its_first_day_plus_springfields_21_days[still-out]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[author]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[book]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[patron]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[book_author]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[copy]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[hold]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[membership]
+ERROR tests/test_pages.py::test_a_librarian_adds_a_row_and_reads_its_page[loan]
+ERROR tests/test_pages.py::test_a_loan_entered_from_and_to_on_its_page_is_listed_with_both_days
+ERROR tests/test_rules.py::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[open]
+ERROR tests/test_rules.py::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[a-sent-due-date-is-kept]
+ERROR tests/test_rules.py::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[closed]
+ERROR tests/test_rules.py::test_a_new_loan_is_due_its_first_day_plus_the_loan_period[after-the-admin-sets-7-days]
+ERROR tests/test_rules.py::test_a_tenant_with_no_settings_row_lends_for_the_declared_14_days
+ERROR tests/test_rules.py::test_a_patrons_open_loans_stay_within_the_limit[a-second-open-loan-stands]
+ERROR tests/test_rules.py::test_a_patrons_open_loans_stay_within_the_limit[a-third-open-loan-is-refused]
+ERROR tests/test_rules.py::test_a_patrons_open_loans_stay_within_the_limit[a-closed-loan-at-the-limit-stands]
+ERROR tests/test_rules.py::test_a_patrons_open_loans_stay_within_the_limit[closed-loans-take-no-place]
+ERROR tests/test_rules.py::test_a_patrons_open_loans_stay_within_the_limit[reopening-a-returned-loan-at-the-limit-is-refused]
+ERROR tests/test_rules.py::test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers[its-first-day]
+ERROR tests/test_rules.py::test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers[its-last-day]
+ERROR tests/test_rules.py::test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers[the-day-before]
+ERROR tests/test_rules.py::test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers[the-day-after]
+ERROR tests/test_rules.py::test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers[another-patrons-membership-does-not-count]
+ERROR tests/test_rules.py::test_a_patron_with_no_membership_is_refused_a_loan
+ERROR tests/test_rules.py::test_a_loan_with_no_first_day_is_refused[create]
+ERROR tests/test_rules.py::test_a_loan_with_no_first_day_is_refused[edit] - K...
+ERROR tests/test_rules.py::test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields
+1 failed, 2 warnings, 33 errors in 3.71s
+```
+
+### After the build
+
+```text
+..................................................................       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/135/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/135/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.14-final-0 _______________
+
+Coverage JSON written to file coverage.json
+66 passed, 2 warnings in 30.88s
+```
+
+## Time and cost
+
+| Step | Attempt | Model | Outcome | Minutes | Cost |
+|------|---------|-------|---------|---------|------|
+| dialogue_analyst | 1 | standard | passed | 1.3 | $0.56 |
+| dialogue_planner | 1 | standard | passed | 2.8 | $0.92 |
+| dialogue_architect | 1 | standard | passed | 1.5 | $0.67 |
+| dialogue_check | 1 | standard | passed | 2.0 | $0.77 |
+| merge_questions | 1 | middle | passed | 0.1 | $0.03 |
+| dialogue_analyst | 2 | standard | passed | 0.4 | $0.32 |
+| dialogue_planner | 2 | standard | passed | 2.6 | $0.98 |
+| dialogue_architect | 2 | standard | passed | 0.7 | $0.44 |
+| dialogue_check | 2 | standard | passed | 1.1 | $0.62 |
+| dialogue_analyst | 3 | standard | passed | 0.2 | $0.30 |
+| dialogue_planner | 3 | standard | passed | 1.4 | $0.60 |
+| dialogue_architect | 3 | standard | passed | 1.0 | $0.55 |
+| dialogue_check | 3 | standard | passed | 2.3 | $1.04 |
+| dialogue_analyst | 4 | standard | passed | 0.2 | $0.31 |
+| dialogue_planner | 4 | standard | passed | 1.7 | $0.69 |
+| dialogue_architect | 4 | standard | passed | 1.0 | $0.57 |
+| dialogue_check | 4 | standard | passed | 0.8 | $0.55 |
+| dialogue_analyst | 5 | standard | passed | 0.1 | $0.32 |
+| dialogue_planner | 5 | standard | passed | 1.3 | $0.61 |
+| dialogue_architect | 5 | standard | passed | 0.4 | $0.46 |
+| dialogue_check | 5 | standard | passed | 1.2 | $0.76 |
+| recheck_plan | 1 | standard | passed | 0.2 | $0.19 |
+| baseline | 1 | - | passed | 0.3 | $0.00 |
+| write_tests | 1 | standard | passed | 3.1 | $1.07 |
+| red | 1 | - | passed | 0.1 | $0.00 |
+| build | 1 | standard | question | 1.0 | $0.67 |
+| build | 2 | standard | passed | 2.1 | $0.99 |
+| test | 1 | - | check | 0.5 | $0.00 |
+| build | 3 | standard | check | 0.7 | $0.65 |
+| mend_tests | 1 | standard | passed | 0.3 | $0.23 |
+| test | 2 | - | check | 0.5 | $0.00 |
+| test | 3 | - | passed | 0.5 | $0.00 |
+| architecture_review | 1 | standard | passed | 1.2 | $0.68 |
+| document | 1 | light | passed | 0.2 | $0.01 |
+| converge | 1 | standard | passed | 0.8 | $0.79 |
+| retro | 1 | light | passed | 1.5 | $0.02 |
+| finish | 1 | - | passed | 0.0 | $0.00 |
+
+Total: 37.3 minutes of steps, $17.38.
+Waiting for the operator, and between steps: 13.1 minutes.
+The dialogue's speakers: $12.04 in all, the sum of their rows above.
+
+## Commits on the run's branch
+
+- `1e57cfd Plan: Run L3: the library's rules`
+- `442f866 Tests: The tests check that a new loan's due_on is its first day plus…`
+- `3e0f843 Needs me: Run L3: the library's rules`
+- `8b54d3f Build, finished by the orchestrator on the operator's word ("A", fix and resume)`
+- `6686c69 Resumed at test`
+- `fd8d14c Backlog: A well-bounded change: every reading of the driver's range…`
+- `d82ba69 Docs: Run L3 adds Springfield's lending rules, applied on every save…`
+- `a2e7755 Retro: Run L3 converged to 66 passing tests in 35.8 minutes and…`
