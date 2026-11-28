@@ -3,20 +3,29 @@ name = "bttr-library"
 version = "0.0.0"
 description = "A library on bttr_erp: books, copies, patrons, loans and holds. bttr_erp's first proof app."
 requires-python = ">=3.13"
-dependencies = [
-    "bttr-erp",
-]
+dependencies = ["bttr-erp"]
 
 [dependency-groups]
 dev = [
-    "complexipy>=9.0.0",
+    "bttr-erp[testing]",
     "pytest>=8.0",
+    "complexipy>=9.0.0",
     "pytest-cov>=7.1.0",
-    "selenium>=4.54.0",
-    "webtest>=3.0",
+    "pyyaml",
 ]
 
 # bttr_erp from its working tree, editable, so a bttr fix is seen at once (the operator, 2026-11-27). The path is
 # absolute because the factory builds in a checkout elsewhere; its .factory.toml names the same path as readable.
 [tool.uv.sources]
 bttr-erp = { path = "/home/twillis/projects/2026_projects/src/bttr_erp", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bttr_library"]

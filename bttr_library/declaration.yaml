@@ -1,12 +1,12 @@
 # The library: bttr_erp's first proof app (bttr_erp requirements/system.md 7, phase 1).
 #
-# The tables, in bttr_erp's declaration format: `python -m bttr_erp.design library.yaml migrations/` writes them.
+# The tables, in bttr_erp's declaration format:
+#   uv run python -m bttr_erp.design bttr_library/declaration.yaml bttr_library/migrations
+# writes them.
 
 tables:
-  - name: genre                     # a vocabulary: Fiction, History, Children's ...
+  - name: genre                     # a vocabulary: Fiction, History, Children's ... each tenant's own, by fixture
     archetype: ref-data
-    columns:
-      - {name: title}
 
   - name: author
     archetype: entity
@@ -25,9 +25,7 @@ tables:
 
   - name: book_author               # a book has many authors, an author many books
     archetype: link
-    columns:
-      - {name: book_uid, references: book}
-      - {name: author_uid, references: author}
+    parent: [book, author]
 
   - name: copy                      # a copy on the shelf, under its book
     archetype: entity
@@ -46,6 +44,10 @@ tables:
       - {name: family_name}
       - {name: email, optional: true}
 
+  # Loans and holds have no label, so each is linked and crumbed by its key, every time. A label naming patron_uid
+  # would show the patron's key, not their name; `label: valid` would show the half-open range text, a different
+  # last day from the From and To the valid column shows beside it; and `label: note` would name only the holds that
+  # have a note. The row's own patron and valid columns say who and when.
   - name: loan                      # a copy out to a patron, for a span of days; two loans of one copy never overlap
     archetype: period-fact
     parent: copy
@@ -58,4 +60,3 @@ tables:
     columns:
       - {name: patron_uid, references: patron}
       - {name: note, optional: true}
-

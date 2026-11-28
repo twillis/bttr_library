@@ -6,6 +6,55 @@ It is bttr_erp's first proof app (bttr_erp `requirements/system.md`, section 7, 
 Frappe's tutorial app). It matches the tutorial's intent, not its behaviour. Like `bttr_examples` for Clojure bttr, it
 is a **consumer** of bttr_erp, not part of it: what it needs and bttr_erp lacks becomes bttr_erp's work.
 
-- `library.yaml` declares the tables, in bttr_erp's declaration format.
+- `bttr_library/declaration.yaml` declares the tables, in bttr_erp's declaration format.
+- `bttr_library/migrations/` holds the migrations bttr_erp's designer generated from it.
+- `bttr_library/fixtures/springfield.yaml` is Springfield Library's demo data.
 - `requirements/` holds what the operator has decided for the library.
 - bttr_erp is an editable path dependency (`pyproject.toml`).
+
+## Running it
+
+Each step is a command run from this folder, in the order bttr_erp's guide gives.
+
+1. Install: `uv sync`
+2. Make a database: `createdb bttr_library`. Any name works, as long as step 3 uses it.
+3. `cp app.ini.example app.ini`, then in `app.ini`:
+   - set `sqlalchemy.url` to the database;
+   - fill the blank `bttr.session.secret` with the output of
+     `python -c "import secrets; print(secrets.token_urlsafe(32))"`. The app refuses to start while the secret is blank
+     (bttr_erp `docs/guide/starting-an-app.md`, section 4).
+4. Make the tables: `uv run python -m bttr_erp.migrate app.ini`
+5. Make the tenant: `uv run python -m bttr_erp.admin app.ini add-tenant --name 'Springfield Library'`
+6. Make the librarian: `uv run python -m bttr_erp.admin app.ini add-user <email> --name <name>`. It asks for the
+   password twice.
+7. Make them the tenant's admin: `uv run python -m bttr_erp.admin app.ini add-member 'Springfield Library' <email> --role admin`
+8. Load the demo data:
+   `uv run python -m bttr_erp.fixtures app.ini bttr_library/fixtures/springfield.yaml --tenant 'Springfield Library' --as <email>`
+9. Serve it: `uv run pserve app.ini`, then open http://localhost:6543/me and sign in. Restart `pserve` after any
+   migrate.
+
+Patrons are records, not users: only the librarian signs in.
+
+## Notes
+
+- **Where each table is** (`<t>` is the tenant's key):
+  - books, authors and patrons are at `/tenant/<t>/book`, `/tenant/<t>/author` and `/tenant/<t>/patron`;
+  - copies, holds and book_author (a book's authors) are under a book: `/tenant/<t>/book/<b>/copy`, and so on;
+  - loans are under a copy, `/tenant/<t>/book/<b>/copy/<c>/loan`, with From and an inclusive To; a loan still out has
+    a blank To, and a loan that overlaps another of the same copy is refused;
+  - genres are at `/ref/genre?tenant=<t>`.
+- **How loans and holds are named:** they have no name of their own. A list shows each one's patron and dates beside a
+  link by its key. The declaration's comment says why.
+- **Genres:**
+  - A librarian changes Springfield's genres with Add, Edit and Retire, not Relabel or Hide. They are the tenant's own
+    rows, and relabel and hide are refused on those with 422 (bttr_erp `docs/guide/reference-data.md`, sections 2 to 4).
+  - **A warning:** once a genre is retired, Add of the same name is refused. The retired row stays in the unique index,
+    and bttr does not yet offer to bring it back (reference-data.md, 'Undo, then add the same name'). Relabel a genre
+    with Edit, rather than retiring it and adding it again.
+- **The fixture's name:** keep `springfield.yaml`'s name once it has been loaded. The fixture record is keyed by file
+  name, so a renamed file loads every row again, as duplicates and with no warning (bttr_erp `docs/guide/fixtures.md`,
+  section 8).
+- **A change to the tables:** edit `bttr_library/declaration.yaml`, then
+  `uv run python -m bttr_erp.design bttr_library/declaration.yaml bttr_library/migrations` writes the new migrations.
+- **Tests:** run them with `uv run pytest`. They need PostgreSQL under `/usr/lib/postgresql` (bttr_erp
+  `docs/guide/testing-an-app.md`, section 3).

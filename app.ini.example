@@ -1,0 +1,18 @@
+# The app's settings, read by pserve, python -m bttr_erp.migrate and python -m bttr_erp.admin.
+# Copy this file to app.ini (git ignores it), then set sqlalchemy.url and bttr.session.secret there.
+
+[app:main]
+use = call:bttr_erp.web:main
+sqlalchemy.url = postgresql+psycopg://localhost/bttr_library
+# What the session cookie is signed with. Left blank, so the app refuses to start until one is set.
+# Make one with: python -c "import secrets; print(secrets.token_urlsafe(32))"
+bttr.session.secret =
+# false sends the session cookie over plain HTTP, for serving on one's own machine.
+# Behind HTTPS it must be true (or remove the line: true is the default).
+bttr.session.secure = false
+# The app's migrations, as <package>:<folder>. tests/conftest.py names the same folder.
+bttr.migrations = bttr_library:migrations
+
+[server:main]
+use = egg:waitress#main
+listen = localhost:6543

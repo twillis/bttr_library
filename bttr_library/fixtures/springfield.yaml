@@ -1,0 +1,45 @@
+# Springfield Library's demo data, in bttr_erp's fixture format (fixtures.md). The README's step 8 loads it.
+# Keep this file's name once it has been loaded: the load is recorded by file name (fixtures.md section 8).
+
+tables:
+  - name: genre                     # the tenant's own genres (fixtures.md section 4)
+    rows:
+      fiction: {name: fiction, label: Fiction}
+      history: {name: history, label: History}
+      childrens: {name: childrens, label: Children's}
+
+  - name: author
+    rows:
+      tolkien: {given_name: J. R. R., family_name: Tolkien}
+      lindgren: {given_name: Astrid, family_name: Lindgren}
+
+  - name: book
+    rows:
+      hobbit: {title: The Hobbit, isbn: "9780261102217", genre_uid: fiction}
+      pippi: {title: Pippi Longstocking, genre_uid: childrens}
+
+  - name: book_author
+    rows:
+      hobbit-tolkien: {book_uid: hobbit, author_uid: tolkien}
+      pippi-lindgren: {book_uid: pippi, author_uid: lindgren}
+
+  - name: copy
+    rows:
+      hobbit-1: {book_uid: hobbit, barcode: "0001", shelf: A1}
+      hobbit-2: {book_uid: hobbit, barcode: "0002"}
+      hobbit-3: {book_uid: hobbit, barcode: "0003"}
+      pippi-1: {book_uid: pippi, barcode: "0004"}
+
+  - name: patron
+    rows:
+      ann: {given_name: Ann, family_name: Smith, email: ann@example.org}
+      bob: {given_name: Bob, family_name: Jones}
+
+  - name: loan                      # a range is PostgreSQL's range text: from the first day, up to the day after the last
+    rows:
+      ann-hobbit-1: {copy_uid: hobbit-1, patron_uid: ann, valid: "[2026-11-01,2026-11-15)"}   # ended
+      bob-hobbit-2: {copy_uid: hobbit-2, patron_uid: bob, valid: "[2026-11-20,)"}             # still out
+
+  - name: hold
+    rows:
+      ann-pippi: {book_uid: pippi, patron_uid: ann, note: Large print}
