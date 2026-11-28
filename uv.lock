@@ -99,6 +99,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "setuptools" },
     { name = "sqlalchemy" },
+    { name = "waitress" },
 ]
 
 [package.metadata]
@@ -113,7 +114,10 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "setuptools", specifier = "<82" },
     { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "waitress", specifier = ">=3.0" },
+    { name = "webtest", marker = "extra == 'testing'", specifier = ">=3.0" },
 ]
+provides-extras = ["testing"]
 
 [package.metadata.requires-dev]
 dev = [
