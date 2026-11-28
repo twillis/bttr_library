@@ -38,3 +38,7 @@ own rulings (`../bttr_erp/requirements/rulings.md`) hold here too, unless a line
   a librarian can add, relabel or hide them in the app ("The tenant's own, by fixture").
 - **2026-11-27** — What names a loan and a hold in lists and crumbs is the planner's call, from what bttr's declaration
   supports as its docs say, with the reason given ("Planner's call, from the docs").
+
+## The library's rules (2026-11-28, run 135)
+
+- **2026-11-28** — The loan period sets a separate due date, kept apart from the loan's range; the range's To stays empty until the copy comes back, and a loan counts toward the limit until it is returned, overdue or not (his pick "A" to Q295; ERPNext and Odoo keep a due date apart from the return).
