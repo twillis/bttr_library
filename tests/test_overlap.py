@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import HTML, JSON, list_keys, loans_of
+from conftest import HTML, JSON, form_holding, list_keys, loans_of
 
 
 def post_loan(librarian, copy, valid):
@@ -47,7 +47,7 @@ def test_an_overlapping_loan_entered_on_its_page_is_refused_on_the_page(libraria
     path = loans_of(librarian.tenant, librarian.loaded, "hobbit", "hobbit-1")
     before = list_keys(app, path)
     page = app.get(f"{path}/@@form", headers=HTML, status=200)
-    form = next(form for form in page.forms.values() if "$from.valid" in form.fields)
+    form = form_holding(page, "$from.valid")
     form["patron_uid"] = str(librarian.loaded.keys["bob"])
     form["$from.valid"] = "2026-11-10"
     form["$to.valid"] = "2026-11-19"

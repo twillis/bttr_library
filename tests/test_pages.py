@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import HTML, JSON, declared_tables, list_keys, loans_of
+from conftest import HTML, JSON, declared_tables, form_holding, list_keys, loans_of
 
 
 def under_hobbit(table):
@@ -60,7 +60,7 @@ def test_a_loan_entered_from_and_to_on_its_page_is_listed_with_both_days(librari
     app, keys = librarian.person.app, librarian.loaded.keys
     path = loans_of(librarian.tenant, librarian.loaded, "pippi", "pippi-1")
     page = app.get(f"{path}/@@form", headers=HTML, status=200)
-    form = next(form for form in page.forms.values() if "$from.valid" in form.fields)
+    form = form_holding(page, "$from.valid")
     form["patron_uid"] = str(keys["ann"])
     form["$from.valid"] = "2027-01-04"
     form["$to.valid"] = "2027-01-17"

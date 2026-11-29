@@ -66,12 +66,22 @@ def loans_of(tenant, loaded, book: str, copy: str) -> str:
     return f"/tenant/{tenant}/book/{loaded.keys[book]}/copy/{loaded.keys[copy]}/loan"
 
 
+def form_holding(page, field: str):
+    """The form on an HTML page that holds field; a page also carries other forms, such as sign-out."""
+    return next(form for form in page.forms.values() if field in form.fields)
+
+
+def save(app, path: str, values: dict):
+    """Create a row over JSON at a table's address; the answer, a refusal included."""
+    return app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, expect_errors=True)
+
+
 def lend(app, path: str, patron_key, valid: str, due_on: str | None = None):
     """Post a loan over JSON at a copy's loans address; the answer, a refusal included."""
     values = {"patron_uid": str(patron_key), "valid": valid}
     if due_on is not None:
         values["due_on"] = due_on
-    return app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, expect_errors=True)
+    return save(app, path, values)
 
 
 def list_keys(app, path: str) -> set[str]:
