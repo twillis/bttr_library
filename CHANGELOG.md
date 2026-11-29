@@ -38,3 +38,13 @@
   `bttr_settings` override and `guest` fixture in `tests/conftest.py`; 110 tests pass, 214 lines added, none removed,
   coverage 90.5% to 90.9%. The generated migration's SQL lines run past 120 characters, as the designer writes them;
   they are left as generated.
+- Run L6 (20261129-202359-run-l6-numbered-memberships-each-members): each membership is numbered by Springfield's series,
+  `LMS-00001`, `LMS-00002` and on (Frappe's `LMS.#####`: no year, gaps allowed). bttr sets the number on each insert;
+  the form has no box for it, and a save or a fixture row that sends one is refused. A membership is named and found by
+  its number: `LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31`, and `?number__~=LMS-00002` finds Bob's. Draft and
+  submitted memberships and other tables are not numbered. The migrations are regenerated from scratch, since a
+  numbered column is given only when its table is made: `0005` and `0006` are gone, and the set is 21 files. A demo
+  database made before this run is refused by `migrate`, so drop it, recreate it and migrate, as README.md says. Tests:
+  `tests/test_numbers.py` (new) and `tests/test_labels.py`; 135 tests pass, 188 lines added, 28 lines removed or
+  rewritten, no test file deleted, coverage 90.9% before and after. The generated migrations' SQL lines run past 120
+  characters, as the designer writes them; they are left as generated.
