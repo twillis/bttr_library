@@ -62,14 +62,15 @@ Patrons read the published books without signing in, as the portal pages of Frap
 
 **Bringing an existing demo database up to date:**
 
-- The guest pages answer 404 until the `bttr.public` line is in `app.ini` and `pserve` has been restarted.
-- Copy the `bttr.rules` and `bttr.public` lines from `app.ini.example` into `app.ini`. Without `bttr.rules` the app has
-  no rules, and nothing reports it (rules.md section 8).
-- Run step 4 (migrate adds `0005`, the book's, patron's and membership's new fields, and `0006`, the book's
-  Published), then restart `pserve`.
-- Springfield's new descriptions and publishers load only into a new database, since a second load skips every row
-  (bttr_erp `docs/guide/fixtures.md`, section 8). For the same reason the books already there stay unpublished: publish
-  them on their form pages, or `dropdb bttr_library`, then run steps 2 and 4 to 8 above.
+- Run L6 regenerated the migrations, because a numbered column is given only when its table is made (the operator's
+  ruling of 2026-11-28: until the first real deploy, migrations may be regenerated from scratch). `migrate` therefore
+  refuses a database made before this run.
+- Do not follow that refusal's advice to restore the file and add a change file: the designer refuses a series added
+  to an existing table (bttr_erp `docs/guide/declaring-a-table.md`, section 7). Recreate the database instead.
+- Copy the `bttr.rules` and `bttr.public` lines from `app.ini.example` into `app.ini` if they are missing. Without
+  `bttr.rules` the app has no rules, and nothing reports it (rules.md section 8).
+- Stop `pserve`, since `dropdb` fails while it holds a connection. Then run `dropdb bttr_library`, run steps 2 and 4
+  to 8 above, and start `pserve` again.
 
 ## Notes
 
@@ -87,10 +88,15 @@ Patrons read the published books without signing in, as the portal pages of Frap
   - A patron has a phone.
   - A membership has Paid, a text box (bttr does not yet show a yes/no field as a checkbox). It takes `yes` or `no`
     (also `true` or `false`), and a new membership is not paid. On an edit, emptying the box is refused as required.
+  - A membership has a number, `LMS-00001`, `LMS-00002` and on: Springfield's own series (Frappe's `LMS.#####`). bttr
+    gives it when the membership is saved, and the form has no box for it. A save, or a fixture row, that sends a
+    number is refused. Numbers may skip one, since a failed save can use one up (the 2026-11-29 ruling allows gaps).
+    Find a membership with `?number__~=LMS-00002` on `/tenant/<t>/membership`.
 - **How loans and holds are named:** by who and what. A loan is named by its copy and patron, a hold by its book and
   patron, and a copy by its book and barcode. A part through a reference shows that row's whole label, chained. A
   loan's label has no dates; its From and To are shown beside it. The examples are in the comment above `loan` in
-  `bttr_library/declaration.yaml`.
+  `bttr_library/declaration.yaml`. A membership is named by its number, patron and dates:
+  `LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31`.
 - **Genres:**
   - A librarian changes Springfield's genres with Add, Edit and Retire, not Relabel or Hide. They are the tenant's own
     rows, and relabel and hide are refused on those with 422 (bttr_erp `docs/guide/reference-data.md`, sections 2 to 4).
