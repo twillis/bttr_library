@@ -88,6 +88,22 @@ def loans_of(tenant, loaded, book: str, copy: str) -> str:
     return f"/tenant/{tenant}/book/{loaded.keys[book]}/copy/{loaded.keys[copy]}/loan"
 
 
+def anns_memberships(t, loaded) -> str:
+    """The address of Ann's memberships, from the tenant and the Loaded."""
+    return f"/tenant/{t}/patron/{loaded.keys['ann']}/membership"
+
+
+def version_of(app, form: str) -> str:
+    """The version a row's @@form address reads at; an edit sends it back."""
+    return app.get(form, headers=JSON, status=200).json["state"]["version"]
+
+
+def assert_refused(answer, fields):
+    assert answer.status_int == 400, answer.text
+    assert answer.json["kind"] == "validation"
+    assert answer.json["fields"] == fields
+
+
 def form_holding(page, field: str):
     """The form on an HTML page that holds field; a page also carries other forms, such as sign-out."""
     return next(form for form in page.forms.values() if field in form.fields)

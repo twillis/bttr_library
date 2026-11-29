@@ -5,6 +5,10 @@ CREATE TABLE book (
     title TEXT NOT NULL,
     isbn TEXT,
     genre_uid UUID,
+    publisher TEXT,
+    description TEXT,
+    cover UUID,
+    published BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_by UUID REFERENCES app_user (app_user_uid) ON DELETE SET NULL,
@@ -12,11 +16,14 @@ CREATE TABLE book (
     deleted_at TIMESTAMPTZ,
     deleted_by UUID REFERENCES app_user (app_user_uid) ON DELETE SET NULL,
     CONSTRAINT book_uid_tenant_unique UNIQUE (book_uid, tenant_uid),
-    CONSTRAINT book_genre_uid_fk FOREIGN KEY (genre_uid) REFERENCES genre (genre_uid)
+    CONSTRAINT book_genre_uid_fk FOREIGN KEY (genre_uid) REFERENCES genre (genre_uid),
+    CONSTRAINT book_cover_tenant_fk FOREIGN KEY (cover, tenant_uid) REFERENCES file (file_uid, tenant_uid)
 );
+COMMENT ON COLUMN book.description IS 'bttr: markdown';
+COMMENT ON COLUMN book.cover IS 'bttr: image';
 COMMENT ON TABLE book IS 'bttr: label title';
 CREATE VIEW summary_view__book AS
-SELECT book.book_uid, book.tenant_uid, book.title, book.isbn, book.genre_uid, book.created_at, book.updated_at, book.created_by, book.updated_by, book.deleted_at, book.deleted_by, nullif(concat_ws(' ', nullif(CAST(book.title AS TEXT), '')), '') AS "$row_label", genre_1.label AS "$genre"
-FROM book LEFT OUTER JOIN genre AS genre_1 ON genre_1.genre_uid = book.genre_uid AND (genre_1.scope_uid IS NULL OR (EXISTS (SELECT *
+SELECT book.book_uid, book.tenant_uid, book.title, book.isbn, book.genre_uid, book.publisher, book.description, book.cover, book.published, book.created_at, book.updated_at, book.created_by, book.updated_by, book.deleted_at, book.deleted_by, nullif(concat_ws(' ', nullif(CAST(book.title AS TEXT), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(file_1.original_filename AS TEXT), '')), '') AS "$cover", genre_1.label AS "$genre"
+FROM book LEFT OUTER JOIN file AS file_1 ON file_1.file_uid = book.cover AND file_1.tenant_uid = book.tenant_uid LEFT OUTER JOIN genre AS genre_1 ON genre_1.genre_uid = book.genre_uid AND (genre_1.scope_uid IS NULL OR (EXISTS (SELECT *
 FROM ref_data_scope AS ref_data_scope_1
 WHERE ref_data_scope_1.uid = genre_1.scope_uid AND (ref_data_scope_1.tenant_uid IS NULL OR ref_data_scope_1.tenant_uid = book.tenant_uid))));

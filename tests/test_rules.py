@@ -12,7 +12,7 @@ from unittest.mock import ANY
 
 import pytest
 
-from conftest import JSON, lend, list_keys, loans_of
+from conftest import JSON, assert_refused, lend, list_keys, loans_of, version_of
 
 OVER = {"/values/patron_uid": "has 2 open loans; this library lends at most 2"}
 OUTSIDE = {"/values/valid": "starts on a day no membership of this patron covers"}
@@ -39,12 +39,6 @@ def create(app, path, values):
     return key_of(app.post_json(f"{path}/@@form", {"values": values}, headers=JSON, status=201))
 
 
-def assert_refused(answer, fields):
-    assert answer.status_int == 400, answer.text
-    assert answer.json["kind"] == "validation"
-    assert answer.json["fields"] == fields
-
-
 def lend_step(app, path, patron_key, valid, expected, due_on=None):
     """Lend; expected is the stored due_on of a loan that stands, or the fields of its refusal. The loan's key."""
     before = list_keys(app, path)
@@ -62,7 +56,7 @@ def lend_step(app, path, patron_key, valid, expected, due_on=None):
 def edit_refused(app, path, key, was, valid, fields):
     """Send a loan's valid over JSON; the edit is refused, and the loan still reads the valid it was lent with."""
     row = f"{path}/{key}"
-    version = app.get(f"{row}/@@form", headers=JSON, status=200).json["state"]["version"]
+    version = version_of(app, f"{row}/@@form")
     answer = app.put_json(
         f"{row}/@@form", {"values": {"valid": valid}, "version": version}, headers=JSON, expect_errors=True
     )
@@ -88,7 +82,7 @@ def set_loan_period(librarian, days):
     app, path = librarian.person.app, f"/tenant/{librarian.tenant}/library_settings"
     (row,) = app.get(path, headers=JSON, status=200).json["$items"]
     form = f"{path}/{row['library_settings_uid']}/@@form"
-    version = app.get(form, headers=JSON, status=200).json["state"]["version"]
+    version = version_of(app, form)
     app.put_json(form, {"values": {"loan_period_days": days}, "version": version}, headers=JSON, status=200)
 
 

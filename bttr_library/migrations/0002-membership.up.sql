@@ -3,6 +3,8 @@ CREATE TABLE membership (
     membership_uid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_uid UUID NOT NULL REFERENCES tenant (tenant_uid) ON DELETE RESTRICT,
     patron_uid UUID NOT NULL,
+    number TEXT NOT NULL,
+    paid BOOLEAN NOT NULL DEFAULT false,
     valid DATERANGE NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -15,8 +17,10 @@ CREATE TABLE membership (
     CONSTRAINT membership_no_overlap EXCLUDE USING gist (tenant_uid WITH =, patron_uid WITH =, valid WITH &&) WHERE (deleted_at IS NULL),
     CONSTRAINT membership_valid_not_empty CHECK (NOT isempty(valid))
 );
+CREATE UNIQUE INDEX "membership_number_series" ON "public"."membership" ("tenant_uid", "number");
+CREATE TRIGGER "membership_number_series" BEFORE INSERT ON "public"."membership" FOR EACH ROW EXECUTE FUNCTION "public"."number_row"('number', 'LMS-', '5', 'all time', 'gaps');
 CREATE TRIGGER "membership_record_history" AFTER INSERT OR UPDATE OR DELETE ON "public"."membership" FOR EACH ROW EXECUTE FUNCTION "public"."keep_record_history"();
-COMMENT ON TABLE membership IS 'bttr: label patron_uid valid';
+COMMENT ON TABLE membership IS 'bttr: label number patron_uid valid';
 CREATE VIEW summary_view__membership AS
-SELECT membership.membership_uid, membership.tenant_uid, membership.patron_uid, membership.valid, membership.created_at, membership.updated_at, membership.created_by, membership.updated_by, membership.deleted_at, membership.deleted_by, nullif(concat_ws(' · ', nullif(nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), ''), ''), nullif(concat_ws(' ', nullif(CASE WHEN isempty(membership.valid) THEN public.label_text(membership.valid) WHEN (NOT ((lower_inf(membership.valid) OR isfinite(lower(membership.valid))) AND (upper_inf(membership.valid) OR isfinite(upper(membership.valid))))) THEN public.label_text(membership.valid) WHEN (NOT lower_inf(membership.valid) AND NOT upper_inf(membership.valid)) THEN to_char(lower(membership.valid), 'YYYY-MM-DD') || ' to ' || to_char(upper(membership.valid) - 1, 'YYYY-MM-DD') WHEN NOT lower_inf(membership.valid) THEN 'from ' || to_char(lower(membership.valid), 'YYYY-MM-DD') WHEN NOT upper_inf(membership.valid) THEN 'to ' || to_char(upper(membership.valid) - 1, 'YYYY-MM-DD') ELSE public.label_text(membership.valid) END, '')), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), '') AS "$patron"
+SELECT membership.membership_uid, membership.tenant_uid, membership.patron_uid, membership.number, membership.paid, membership.valid, membership.created_at, membership.updated_at, membership.created_by, membership.updated_by, membership.deleted_at, membership.deleted_by, nullif(concat_ws(' · ', nullif(concat_ws(' ', nullif(CAST(membership.number AS TEXT), '')), ''), nullif(nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), ''), ''), nullif(concat_ws(' ', nullif(CASE WHEN isempty(membership.valid) THEN public.label_text(membership.valid) WHEN (NOT ((lower_inf(membership.valid) OR isfinite(lower(membership.valid))) AND (upper_inf(membership.valid) OR isfinite(upper(membership.valid))))) THEN public.label_text(membership.valid) WHEN (NOT lower_inf(membership.valid) AND NOT upper_inf(membership.valid)) THEN to_char(lower(membership.valid), 'YYYY-MM-DD') || ' to ' || to_char(upper(membership.valid) - 1, 'YYYY-MM-DD') WHEN NOT lower_inf(membership.valid) THEN 'from ' || to_char(lower(membership.valid), 'YYYY-MM-DD') WHEN NOT upper_inf(membership.valid) THEN 'to ' || to_char(upper(membership.valid) - 1, 'YYYY-MM-DD') ELSE public.label_text(membership.valid) END, '')), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(patron_1.given_name AS TEXT), ''), nullif(CAST(patron_1.family_name AS TEXT), '')), '') AS "$patron"
 FROM membership LEFT OUTER JOIN patron AS patron_1 ON patron_1.patron_uid = membership.patron_uid AND patron_1.tenant_uid = membership.tenant_uid;

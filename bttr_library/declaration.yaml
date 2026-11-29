@@ -85,12 +85,17 @@ tables:
       - {name: loan_limit, type: INTEGER, default: "5"}
     checks: {loan_period_days_positive: "loan_period_days > 0", loan_limit_positive: "loan_limit > 0"}
 
-  # a patron's membership, from its first day to its last; two of one patron never overlap; a loan starts inside one
+  # a patron's membership, from its first day to its last; two of one patron never overlap; a loan starts inside one.
+  # Each is numbered by its tenant's series, LMS-00001, LMS-00002 and on, and named "<number> · <patron> · <first day>
+  # to <last day>" (bttr_erp docs/guide/declaring-a-table.md, sections 4 and 7).
   - name: membership
     archetype: period-fact
     parent: patron
-    label: [patron_uid, valid]
+    label: [number, patron_uid, valid]
     columns:
+      # Frappe's LMS.#####: no year, and gaps allowed (requirements/rulings.md, 2026-11-29, the orchestrator's reading).
+      # bttr sets it on each insert; a save or a fixture that sends it is refused.
+      - {name: number, series: {prefix: "LMS-", digits: 5, yearly: false, gaps: true}}
       # paid: yes or no, typed as yes or no on the form page (Q315); not optional, so a membership is never
       # unknown. bttr_library/rules.py does not read it.
       - {name: paid, type: BOOLEAN, default: "false"}
