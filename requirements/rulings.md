@@ -44,3 +44,9 @@ own rulings (`../bttr_erp/requirements/rulings.md`) hold here too, unless a line
 - **2026-11-28** — The loan period sets a separate due date, kept apart from the loan's range; the range's To stays empty until the copy comes back, and a loan counts toward the limit until it is returned, overdue or not (his pick "A" to Q295; ERPNext and Odoo keep a due date apart from the return).
 - **2026-11-28** — A loan's due date is required; the loan table is dropped and recreated to add it, since nothing is deployed: "Just drop and recreate the table, there's no existing data right now" (his words, when the designer refused a new required column on a table that may hold rows).
 - **2026-11-28** — Until the first real deploy, migrations may be regenerated from scratch instead of changed step by step; a database made before is recreated. "At this stage even generating migrations is on the table this software hasn't left my laptop", then his pick "A" (for this repo and for bttr_erp's own). Supersedes the drop-and-recreate line above for run 135, which regenerates the library's migrations.
+
+## The rest of Frappe's tutorial (2026-11-29)
+
+- **2026-11-29** — The library finishes the tutorial in the order bttr_erp's rulings give (long text, an image, a page guests can read, naming series, draft and submitted documents), a library run after each bttr_erp run that it uses (bttr_erp rulings.md, 2026-11-29, his pick "A").
+- **2026-11-29** — The fields run adds every field Frappe's tutorial has that the library lacks: a book's description (Markdown), cover image and publisher; a patron's phone; a membership's paid yes/no (his pick "A").
+- **2026-11-29** — No demo covers in that run: Springfield's fixture gains descriptions and publishers, and a librarian uploads covers on the page; images in a fixture are bttr_erp's backlog, a small run later if wanted (his pick "A").
