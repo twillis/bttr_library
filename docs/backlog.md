@@ -39,7 +39,7 @@ What the library needs later, and what bttr_erp lacks that the library found.
 ## Tidies (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
 
 - Springfield's demo has no paid membership, since the ruling names only descriptions and publishers for the fixture.
-- Suggestion: the addresses of the book list, the patron list and Ann's memberships are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, `anns_memberships`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit; run L5 wrote the book addresses a third time, in tests/test_public.py `staff_book`, `new_book` and `test_a_guests_post_is_refused_and_writes_nothing`.
+- Suggestion: the addresses of the book list and the patron list are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, and run L5 wrote the book addresses again in tests/test_public.py `staff_book`, `new_book` and `test_a_guests_post_is_refused_and_writes_nothing`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit. Run L6 moved Ann's memberships to tests/conftest.py `anns_memberships` (used by test_fields.py, test_labels.py, test_numbers.py); still left: test_pages.py's Ann case, test_rules.py `create`'s membership path, and tests/test_numbers.py `test_the_fixture_numbers_its_memberships_in_file_order`, which spells a patron's membership address itself; make it `memberships_of(t, loaded, patron)`, as `loans_of` is, and have all of them call it.
 - Warning: the comment on `paid` in bttr_library/declaration.yaml says bttr_library/rules.py does not read it; the draft-and-submitted run that makes a valid membership depend on `paid` must change that comment and rerun the designer.
 
 ## bttr_erp lacks (found by run 20261129-181818-run-l5-the-public-catalogue-a, L5)
@@ -53,9 +53,20 @@ What the library needs later, and what bttr_erp lacks that the library found.
 - Suggestion: tests/test_public.py copies test_fields.py's `PNG` and its cover upload (form_holding, `webtest.Upload`, submit); move `PNG` and an `upload_cover(app, row)` to tests/conftest.py and have both files call it, so a change in how the form takes an image is one edit.
 - Suggestion: tests/test_public.py `test_the_tables_page_links_to_books_and_no_other_table` finds each linked table by a chain of three `split`s inside a set comprehension; give it a named helper (`table_linked(href, prefix)`) so the test reads without working the chain out.
 
+## bttr_erp lacks (found by run 20261129-202359-run-l6-numbered-memberships-each-members, L6)
+
+- testing-an-app.md and fixtures.md do not say that `bttr_load_fixture` raises `bttr_erp.repo.refusal.Refusal` on a refused file, or what its text reads (Q335); tests/test_numbers.py imports it from that inner module, so ask bttr_erp to name it from a public one (such as `bttr_erp.testing`) and import it from there.
+- bttr_erp's docs do not give the words of a sent-number refusal (`is server-managed, so it is not sent`, Q337), or the form document's `not_sent` key (Q340).
+- Warning: the designer refuses a series added to an existing table (declaring-a-table.md section 7), so numbering another table, or changing membership's series, is possible only by regenerating the migrations, which the 2026-11-28 ruling allows only until the first real deploy; ask bttr_erp for a change path (add the column, number existing rows, then make it required) before then.
+
+## Tidies (found by run 20261129-202359-run-l6-numbered-memberships-each-members, L6)
+
+- Springfield's demo has no membership with a gap in its numbers.
+- The edit case of tests/test_numbers.py `test_a_sent_number_is_refused_and_nothing_is_written` does not check the refusal's words, since only the create's were measured.
+- Suggestion: the free span after Ann's fixture membership, `[2028-01-01,2029-01-01)`, is written out in tests/test_pages.py `CASES`, tests/test_fields.py, and twice in tests/test_numbers.py (plus its days in `make_on_the_page`); name it once in tests/conftest.py beside `anns_memberships`, so a change to Ann's row in springfield.yaml is one edit.
+
 ## Tidies (found by run 20261128-142825-run-l2-labels-on-loans-and)
 
-- Suggestion: in tests/test_labels.py, give each case its id with `pytest.param(..., id=...)` and drop the `IDS` list, so adding a case is one edit, not two lists kept in step by position.
 - Suggestion: tests/test_labels.py `table_of` and `is_key` restate conftest.list_keys's rule for a list's table and a row's key; move them to tests/conftest.py and have `list_keys` use them, so the rule is written once.
 - Warning: the comment above `loan` in bttr_library/declaration.yaml quotes Springfield's titles, barcodes and names, and last-generated.yaml copies it; when springfield.yaml or a label changes, update the comment in the same run and rerun the designer, or the two drift.
 - **Warning** — tests/test_migrations.py: the committed-migrations test asserts a rerun writes nothing, which holds even when a committed file's text differs from the designer's (run 132's 0005 lost a trailing space on three lines and passed); it cannot catch a hand-written or hand-edited migration (a fresh generation writes a different history, so it is no comparison), so when the orchestrator answers a designer measurement, compare the written files with its output byte for byte at merge. Found by the orchestrator at run 132's merge.
