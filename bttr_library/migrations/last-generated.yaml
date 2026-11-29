@@ -29,6 +29,9 @@ tables:
       # uploaded on the book's form page; Springfield's fixture sets none (ruling of 2026-11-29). Optional, since a
       # required image would make the fixture refuse to load (declaring-a-table.md section 6).
       - {name: cover, image: true, optional: true}
+      # a guest sees the book only when this is true (bttr_erp docs/guide/public-pages.md); off by default, as Frappe's
+      # published is (ruling of 2026-11-29). Not optional, as membership.paid is not, so it is never unknown.
+      - {name: published, type: BOOLEAN, default: "false"}
 
   - name: book_author               # a book has many authors, an author many books
     archetype: link

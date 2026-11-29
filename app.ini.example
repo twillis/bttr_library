@@ -14,6 +14,8 @@ bttr.session.secure = false
 bttr.migrations = bttr_library:migrations
 # The app's rules on save, as <module>:<name> (bttr_erp docs/guide/rules.md). tests/conftest.py reads this line.
 bttr.rules = bttr_library.rules:RULES
+# What guests who are not signed in may read (bttr_erp docs/guide/public-pages.md). tests/conftest.py reads this line.
+bttr.public = bttr_library.public:PUBLIC
 
 [server:main]
 use = egg:waitress#main

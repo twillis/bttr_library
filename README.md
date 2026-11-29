@@ -46,13 +46,30 @@ keeps three rules on every save (bttr_erp `docs/guide/rules.md`):
 - A loan's first day falls inside a membership of its patron, which covers its first and its last day. A loan with no
   first day is refused.
 
+## Public catalogue
+
+Patrons read the published books without signing in, as the portal pages of Frappe's Library Management tutorial do
+(bttr_erp `docs/guide/public-pages.md`):
+
+- `/public/<t>` links to the tables guests may read, `/public/<t>/book` lists the published books, and
+  `/public/<t>/book/<b>` is each book's page. None of them asks for a sign-in.
+- A guest sees a book's title, ISBN, genre, publisher, description and cover (`BOOK_COLUMNS` in
+  `bttr_library/public.py`). They don't see its authors or whether a copy is in.
+- A new book is not public until a librarian types `yes` in Published on its form page; `no` takes it down. Published
+  is a text box, as Paid is (bttr does not yet show a yes/no field as a checkbox).
+- Springfield's two demo books are published.
+- The setting is the `bttr.public` line in `app.ini`. Without it, `/public/<t>` answers 404.
+
 **Bringing an existing demo database up to date:**
 
-- Copy the `bttr.rules` line from `app.ini.example` into `app.ini`. Without it the app has no rules, and nothing reports
-  it (rules.md section 8).
-- Run step 4 (migrate adds `0005`, the book's, patron's and membership's new fields), then restart `pserve`.
+- The guest pages answer 404 until the `bttr.public` line is in `app.ini` and `pserve` has been restarted.
+- Copy the `bttr.rules` and `bttr.public` lines from `app.ini.example` into `app.ini`. Without `bttr.rules` the app has
+  no rules, and nothing reports it (rules.md section 8).
+- Run step 4 (migrate adds `0005`, the book's, patron's and membership's new fields, and `0006`, the book's
+  Published), then restart `pserve`.
 - Springfield's new descriptions and publishers load only into a new database, since a second load skips every row
-  (bttr_erp `docs/guide/fixtures.md`, section 8). To see them, `dropdb bttr_library`, then run steps 2 and 4 to 8 above.
+  (bttr_erp `docs/guide/fixtures.md`, section 8). For the same reason the books already there stay unpublished: publish
+  them on their form pages, or `dropdb bttr_library`, then run steps 2 and 4 to 8 above.
 
 ## Notes
 

@@ -28,12 +28,14 @@ tables:
           Bilbo Baggins, a *hobbit*, is swept into a quest for a dragon's gold.
 
           The first of Tolkien's books of Middle-earth.
+        published: "true"
       pippi:
         title: Pippi Longstocking
         genre_uid: childrens
         publisher: Rabén & Sjögren
         description: |
           The *strongest* girl in the world lives alone at Villa Villekulla with a horse and a monkey.
+        published: "true"
 
   - name: book_author
     rows:
