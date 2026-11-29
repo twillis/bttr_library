@@ -10,7 +10,7 @@ import base64
 import pytest
 import webtest
 
-from conftest import HTML, JSON, form_holding, list_keys, save
+from conftest import HTML, JSON, anns_memberships, form_holding, list_keys, save
 
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
@@ -29,10 +29,6 @@ def books(t, loaded):
 
 def patrons(t, loaded):
     return f"/tenant/{t}/patron"
-
-
-def anns_memberships(t, loaded):
-    return f"/tenant/{t}/patron/{loaded.keys['ann']}/membership"
 
 
 def book(librarian, name):

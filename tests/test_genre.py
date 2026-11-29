@@ -3,7 +3,7 @@
 The ruling's add, relabel and hide are Add, Edit and Retire of the tenant's own rows (reference-data.md 2, 7 and 8).
 """
 
-from conftest import JSON
+from conftest import JSON, version_of
 
 
 def genre_labels(librarian):
@@ -30,7 +30,7 @@ def test_a_librarian_relabels_a_genre_by_editing_it(librarian):
     form = f"/ref/genre/{fiction}/@@form?tenant={librarian.tenant}"
     # An edit sends the version its form was read at (bttr refuses an edit without one: "/version is required");
     # bttr_erp's docs do not say so (docs/backlog.md, "bttr_erp lacks").
-    version = librarian.person.app.get(form, headers=JSON, status=200).json["state"]["version"]
+    version = version_of(librarian.person.app, form)
     librarian.person.app.put_json(
         form,
         {"values": {"name": "fiction", "label": "Novels"}, "version": version},
