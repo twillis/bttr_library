@@ -18,3 +18,10 @@
   rule gives its loans. `app.ini.example` gains `bttr.rules`, and an existing `app.ini` needs that line copied in. The
   migrations are regenerated from scratch (21 files, `0005-label-copy-and-2-more` is gone: copy and hold carry their
   labels from `0003`), so a database made before this run must be dropped, recreated and migrated again.
+- Run L4 (20261129-153351-run-l4-the-tutorial-s-fields-a): the fields of Frappe's Library Management tutorial that the
+  library lacked. A book has a publisher, a Markdown description (shown formatted on its page) and a cover a librarian
+  uploads on its form page; a patron has a phone; a membership has Paid, a text box taking yes or no (a checkbox waits
+  on bttr_erp, see docs/backlog.md). A new membership is not paid. Springfield's two books gain a description and a
+  publisher; no demo book gets a cover. The change is migration `0005-add-patron-phone-and-4-more`. An existing demo
+  database migrates forward, then `pserve` restarts; the new demo descriptions and publishers load only into a new
+  database (fixtures load once, per bttr_erp's fixtures.md section 8). `rules.py` does not read Paid yet.
