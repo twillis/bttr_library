@@ -26,12 +26,12 @@ What the library needs later, and what bttr_erp lacks that the library found.
 - The limit is not guarded against two saves at once (rules.md section 7).
 - Suggestion: bttr_library/rules.py spells bttr's key name `loan_uid` twice (`loan["loan_uid"]` and `"loan_uid__!"`); name it once in the module, so a change in how bttr names a key is one edit (B1).
 - Suggestion: tests/test_rules.py `run` reads steps as positional tuples and `made[which]` by index, with `None` placeholders for edits; give lends and edits small named step types so a case reads without counting positions.
-- Suggestion: "save, then find the one new key by `list_keys` before and after" is written out in tests/test_overlap.py `post_loan`, tests/test_rules.py `lend_step`, tests/test_pages.py `test_a_librarian_adds_a_row_and_reads_its_page` and (run L4) tests/test_fields.py `test_each_new_field_round_trips_over_json`; give tests/conftest.py one `add_row(app, path, values)` built on `save` that returns the new key, and have all four call it (test_pages.py:42 and test_overlap.py:12 still hand-write `save`'s post).
+- Suggestion: "save, then find the one new key by `list_keys` before and after" is written out in tests/test_overlap.py `post_loan`, tests/test_rules.py `lend_step`, tests/test_pages.py `test_a_librarian_adds_a_row_and_reads_its_page` and (run L4) tests/test_fields.py `test_each_new_field_round_trips_over_json`; give tests/conftest.py one `add_row(app, path, values)` built on `save` that returns the new key, and have all four call it (test_pages.py:42 and test_overlap.py:12 still hand-write `save`'s post); run L5 added a fifth, tests/test_public.py `new_book`.
 - Suggestion: tests/test_rules.py `copy_loans` finds a copy's book by splitting its fixture name at "-", which breaks for a book whose local name has a hyphen; look the book up in a small map or pass it, as test_overlap.py does.
 
 ## bttr_erp lacks (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
 
-- A yes/no column shows as a text box, not a checkbox (the operator's 'a' to Q315, 2026-11-29); when bttr_erp gains a checkbox, change tests/test_fields.py's `paid` case of `test_each_new_field_has_its_control_on_the_form_page` (`("input", "text")`), `test_paid_on_the_form_page`'s typed values, and README.md's Paid bullet in the same run.
+- A yes/no column shows as a text box, not a checkbox (the operator's 'a' to Q315, 2026-11-29); when bttr_erp gains a checkbox, change tests/test_fields.py's `paid` case of `test_each_new_field_has_its_control_on_the_form_page` (`("input", "text")`), `test_paid_on_the_form_page`'s typed values, and README.md's Paid bullet in the same run; Published too (run L5): tests/test_public.py `test_a_librarian_marks_a_book_published_on_its_form_page`'s typed `yes` and `no`, and README.md's Public catalogue sentence on typing `yes` in Published.
 - bttr_erp's docs do not say how a BOOLEAN shows on the form page or reads back (Q312).
 - bttr_erp's docs do not say that a fixture takes the strings "true" and "false" for a boolean (Q317), or that a JSON save takes a JSON boolean (Q320).
 - bttr_erp's docs do not say how the designer names one change file for several new columns (Q313).
@@ -39,8 +39,19 @@ What the library needs later, and what bttr_erp lacks that the library found.
 ## Tidies (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
 
 - Springfield's demo has no paid membership, since the ruling names only descriptions and publishers for the fixture.
-- Suggestion: the addresses of the book list, the patron list and Ann's memberships are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, `anns_memberships`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit.
+- Suggestion: the addresses of the book list, the patron list and Ann's memberships are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, `anns_memberships`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit; run L5 wrote the book addresses a third time, in tests/test_public.py `staff_book`, `new_book` and `test_a_guests_post_is_refused_and_writes_nothing`.
 - Warning: the comment on `paid` in bttr_library/declaration.yaml says bttr_library/rules.py does not read it; the draft-and-submitted run that makes a valid membership depend on `paid` must change that comment and rerun the designer.
+
+## bttr_erp lacks (found by run 20261129-181818-run-l5-the-public-catalogue-a, L5)
+
+- A guest's page shows no authors (a link table) and no availability (worked out from loans) until bttr_erp shows linked rows and worked-out values to guests (ruling 2026-11-29); when it does, add them to bttr_library/public.py `BOOK_COLUMNS` and to README.md's Public catalogue list of what a guest sees, in the same run.
+- bttr_erp's `docs/guide/testing-an-app.md` section 4 does not say that `bttr_settings` is a plain dict an app may override (Q325); the fixture itself is bttr_erp's existing entry 'Suggestion — `bttr_erp/testing.py`: a `bttr_public` fixture beside `bttr_rules`', and when it lands, replace tests/conftest.py's `bttr_settings` override with it.
+
+## Tidies (found by run 20261129-181818-run-l5-the-public-catalogue-a, L5)
+
+- Springfield's demo has no unpublished book, since the ruling has the fixture publish both.
+- Suggestion: tests/test_public.py copies test_fields.py's `PNG` and its cover upload (form_holding, `webtest.Upload`, submit); move `PNG` and an `upload_cover(app, row)` to tests/conftest.py and have both files call it, so a change in how the form takes an image is one edit.
+- Suggestion: tests/test_public.py `test_the_tables_page_links_to_books_and_no_other_table` finds each linked table by a chain of three `split`s inside a set comprehension; give it a named helper (`table_linked(href, prefix)`) so the test reads without working the chain out.
 
 ## Tidies (found by run 20261128-142825-run-l2-labels-on-loans-and)
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import pytest
+import webtest
 import yaml
 
 pytest_plugins = ["bttr_erp.testing"]
@@ -37,6 +38,27 @@ def bttr_migrations():
 def bttr_rules():
     """The rules app.ini.example names (bttr_erp docs/guide/rules.md section 8), applied in every test."""
     return example_setting("bttr.rules")
+
+
+@pytest.fixture
+def bttr_settings(bttr_settings):
+    """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+
+    bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+    bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+    """
+    return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+
+
+@pytest.fixture
+def guest(bttr_app):
+    """A person who is not signed in: a client of the same app, with no session and no CSRF token."""
+    return webtest.TestApp(bttr_app)
+
+
+def page_strings(answer) -> list[str]:
+    """The text pieces of an HTML answer, entities decoded, one per line."""
+    return answer.html.get_text("\n", strip=True).splitlines()
 
 
 def declared_tables() -> list[str]:

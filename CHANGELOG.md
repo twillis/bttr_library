@@ -25,3 +25,16 @@
   publisher; no demo book gets a cover. The change is migration `0005-add-patron-phone-and-4-more`. An existing demo
   database migrates forward, then `pserve` restarts; the new demo descriptions and publishers load only into a new
   database (fixtures load once, per bttr_erp's fixtures.md section 8). `rules.py` does not read Paid yet.
+- Run L5 (20261129-181818-run-l5-the-public-catalogue-a): the public catalogue, as Frappe's tutorial's portal pages. A
+  guest who is not signed in reads the published books at `/public/<t>/book` (the list) and `/public/<t>/book/<b>` (each
+  book's page); `/public/<t>` links to the tables a guest may read, which is books only. A guest sees a book's title,
+  ISBN, genre, publisher, description and cover (`BOOK_COLUMNS` in `bttr_library/public.py`); not its authors or whether
+  a copy is in, which wait on bttr_erp (docs/backlog.md, "bttr_erp lacks"). A book is public only when its new Published
+  column is `yes`; it defaults to `no`, and Springfield's two books are published. The change is migration
+  `0006-add-book-published`, which the designer generated. Setting: `app.ini.example` gains `bttr.public`, and an
+  existing `app.ini` needs that line copied in; without it, the guest pages answer 404. An existing demo database
+  migrates forward and then `pserve` restarts, but its books stay unpublished, since a second fixture load skips every
+  row: publish them on their form pages, or recreate the database. Tests: `tests/test_public.py` (new) and a
+  `bttr_settings` override and `guest` fixture in `tests/conftest.py`; 110 tests pass, 214 lines added, none removed,
+  coverage 90.5% to 90.9%. The generated migration's SQL lines run past 120 characters, as the designer writes them;
+  they are left as generated.
