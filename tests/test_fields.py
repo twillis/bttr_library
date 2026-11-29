@@ -51,20 +51,22 @@ def read(app, path):
 @pytest.mark.parametrize(
     ("address", "column", "control"),
     [
-        (books, "description", webtest.forms.Textarea),
-        (books, "cover", webtest.forms.File),
-        (books, "publisher", webtest.forms.Text),
-        (patrons, "phone", webtest.forms.Text),
+        # each control as the tag and type bttr sends: webtest 3.0.7 reads a <textarea> as its Text field, never
+        # as its Textarea class (it picks the class from the type attribute, which a textarea has none of)
+        (books, "description", ("textarea", None)),
+        (books, "cover", ("input", "file")),
+        (books, "publisher", ("input", "text")),
+        (patrons, "phone", ("input", "text")),
         # changes when bttr_erp shows a yes/no field as a checkbox (Q312 (2), Q315)
-        (anns_memberships, "paid", webtest.forms.Text),
+        (anns_memberships, "paid", ("input", "text")),
     ],
     ids=["description", "cover", "publisher", "phone", "paid"],
 )
 def test_each_new_field_has_its_control_on_the_form_page(librarian, address, column, control):
     path = address(librarian.tenant, librarian.loaded)
     page = librarian.person.app.get(f"{path}/@@form", headers=HTML, status=200)
-    form = form_holding(page, column)
-    assert type(form.fields[column][0]) is control
+    element = form_holding(page, column).html.find(attrs={"name": column})
+    assert (element.name, element.get("type")) == control
 
 
 @pytest.mark.parametrize(
