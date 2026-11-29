@@ -1,6 +1,6 @@
-# Run 147
+# Run 147: accepted
 
-*A change run, started 2026-11-29 20:23 UTC.*
+*A change run, started 2026-11-29 20:23 UTC, took 44m 22s, an estimated $11.82 of agent time.*
 
 ## The request
 
@@ -827,3 +827,490 @@ Notes never hold the dialogue open; the plan above is what is built. Reply with 
 - The language's own way: pytest.param cases with ids, pytest.raises with an exact str() check, and plain helper functions.
 - Parametrised tests: each rule (numbering, how a membership is made, how the form is read, how it is searched for, how a number is sent) is one test with a table of cases.
 - Prior art first: the series follows Frappe's LMS.##### as the tutorial names it, and the plan lists where it differs from Frappe (key, overwrite, counter, label) and why.
+
+## How it went
+
+| Step | Attempt | Result |
+|------|---------|--------|
+| dialogue_analyst | 1 | passed |
+| dialogue_planner | 1 | passed |
+| dialogue_architect | 1 | passed |
+| dialogue_check | 1 | passed |
+| merge_questions | 1 | passed |
+| dialogue_analyst | 2 | passed |
+| dialogue_planner | 2 | passed |
+| dialogue_architect | 2 | passed |
+| dialogue_check | 2 | passed |
+| dialogue_analyst | 3 | passed |
+| dialogue_planner | 3 | passed |
+| dialogue_architect | 3 | passed |
+| dialogue_check | 3 | passed |
+| baseline | 1 | passed |
+| write_tests | 1 | passed |
+| red | 1 | passed |
+| build | 1 | passed |
+| test | 1 | passed |
+| architecture_review | 1 | passed |
+| document | 1 | passed |
+| converge | 1 | passed |
+| retro | 1 | passed |
+| finish | 1 | passed |
+
+**Outcome: accepted.** the tests pass and the review found the result matches the request, the plan and the ideals
+
+## The review: accept
+
+- Each membership now gets the next number of Springfield's series, LMS-00001 and on, with no year and gaps allowed. Its label is '<number> · <patron> · <dates>'. It can be found with `number__~` or `$row_label__~`. A number sent in a create, an edit or a fixture is refused. The tests show all of this, and they failed before the build.
+- The migrations were regenerated from scratch, as the 2026-11-28 ruling allows. The folder holds the 21 generated files plus its README, and 0005 and 0006 are gone. Every file's first line matches Q334, and the membership migration matches Q334 in full.
+- README.md, CHANGELOG.md and docs/backlog.md carry every entry the plan asked for. The closed test_labels tidy moved to docs/backlog-done.md, naming this run.
+- Not covered by tests, and already recorded in the backlog: a gap in the numbers, and the exact words of a refused edit. At merge, compare the committed migrations with Q334's output byte for byte, then recreate the demo database as README.md says.
+
+## Sprint review
+
+For the operator at merge: what to take into the next request.
+
+### Unbuilt
+
+- none
+
+### Requirement changes proposed
+
+- none
+
+### Ideals reported broken
+
+- none
+
+### Implementation details
+
+- tests/test_labels.py names the top-level address `memberships(t, loaded)` and the shared label `ANN_2026`, where the plan wrote an inline lambda and literal strings. The cases, ids and expected labels are the plan's.
+- tests/test_numbers.py adds a small `ann_2026(librarian)` helper for the address of Ann's row, and reads `number` with `.json.get("number")` rather than `["number"]`. When the number is missing, the test still fails, just on a different line.
+- test 5 of tests/test_numbers.py is parametrised over two functions, `send_in_a_create` and `send_in_an_edit`, each holding the plan's checks for its case. The checks are the planned ones.
+- README.md's 'Bringing an existing demo database up to date' drops the old bullet saying guest pages answer 404 until `bttr.public` is set. This follows the plan's instruction to replace the bullets with the four it lists. The `bttr.rules` warning (rules.md section 8) is kept on the copy-the-lines bullet.
+- The narrowed backlog entry keeps open everything the plan said to keep, and also lists test_rules.py `create`'s membership path and test_numbers.py test 1's hand-written address, proposing a `memberships_of(t, loaded, patron)` helper.
+- The architect added backlog entries beyond the plan: a suggestion that bttr_erp export `Refusal` from a public module; a warning that numbering another table needs a change path from bttr_erp before the first real deploy; and a tidy naming Ann's free span `[2028-01-01,2029-01-01)` once in conftest.
+- Every migration's first line matches Q334's wording, and `0002-membership.up.sql` matches Q334 in full; the other files were not compared in full here.
+
+### Architect's warnings
+
+- bttr_library/declaration.yaml: the designer refuses a series added to an existing table, so numbering another table or changing membership's series means regenerating the migrations, which the 2026-11-28 ruling allows only until the first real deploy; ask bttr_erp for a change path before then.
+
+### Architect's suggestions
+
+- tests/conftest.py: generalise `anns_memberships` to `memberships_of(t, loaded, patron)`, as `loans_of` is, and use it in test_pages.py's Ann case, test_rules.py `create` and test_numbers.py test 1, which still spell the address themselves.
+- tests/conftest.py: name the free span after Ann's fixture membership (`[2028-01-01,2029-01-01)`) once, and use it in test_pages.py, test_fields.py and test_numbers.py instead of the four copies written out there.
+- tests/test_numbers.py: import `Refusal` from a public bttr_erp module once bttr_erp names one, instead of the inner `bttr_erp.repo.refusal`.
+
+## What changed
+
+Run L6 numbers each membership in Springfield's series: LMS-00001, LMS-00002 and on (Frappe's LMS.#####, no year, gaps allowed). bttr sets the number on insert. The form has no box for it, and a save or fixture row that sends one is refused. A membership is named and found by its number, as in 'LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31'. The migrations are regenerated from scratch (0005 and 0006 are gone; the set is 21 files), so a demo database made before this run must be dropped, recreated and migrated, as README.md describes. Draft and submitted memberships and other tables are not numbered. CHANGELOG.md has the new Run L6 entry. Tests: 135 pass, 188 lines added, 28 removed or rewritten, no test file deleted, coverage 90.9% before and after. The generated migrations have SQL lines over 120 characters, which the designer writes and which are left as generated. The README.md changes were already in the worktree; I did not edit README.md, since it is outside my writable paths.
+
+## Smells
+
+Measured by the factory and reported, never a reason a step went back: tidy them at merge or in a later tidy.
+
+- build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0001-patron.up.sql:20 (359), bttr_library/migrations/0002-book.up.sql:26 (441), bttr_library/migrations/0002-book.up.sql:27 (235), bttr_library/migrations/0002-membership.up.sql:21 (176), bttr_library/migrations/0002-membership.up.sql:25 (1408)
+
+## What the factory measured
+
+- The tests after the build, as the factory ran them (test, attempt 1): passed. The test command's last line: `135 passed, 2 warnings in 59.95s`
+- Lines of tests this run added: 188; the codebase's budget for one run: 300, so within it.
+- Lines of tests this run removed or rewrote: 28; test files deleted: none. A test cut removes lines: none were cut only if this is 0.
+- Smells found: build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0001-patron.up.sql:20 (359), bttr_library/migrations/0002-book.up.sql:26 (441), bttr_library/migrations/0002-book.up.sql:27 (235), bttr_library/migrations/0002-membership.up.sql:21 (176), bttr_library/migrations/0002-membership.up.sql:25 (1408)
+- Coverage: 90.9% before, 90.9% after (+0.0).
+
+## Coverage
+
+Coverage: 90.9% before, 90.9% after (+0.0).
+
+## The tests before and after the build
+
+### Before the build
+
+```text
+..........................FFF.....FFF..........FFFFFFFFFF.F.FFFFFF...... [ 84%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_______ test_a_list_names_each_row_by_its_label[membership-under-patron] _______
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe51e9e650>, tenant=UUID('7e2512e1-0a34-40cf-b00a-12f...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('dcaf83b1-315d-497f-8455-16423123d3f0'))), skipped=()))
+address = <function anns_memberships at 0x7bfe56add9e0>, local = 'ann-2026'
+label = 'LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'Ann Smith · ...to 2027-12-31' == 'LMS-00001 · ...to 2027-12-31'
+E         
+E         - LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31
+E         ? ------------
+E         + Ann Smith · 2026-01-01 to 2027-12-31
+
+tests/test_labels.py:68: AssertionError
+________ test_a_list_names_each_row_by_its_label[membership-top-level] _________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe5052f7d0>, tenant=UUID('59b3409d-9990-43a0-95a6-9a5...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('93907953-1771-4603-a531-d40a04c74e48'))), skipped=()))
+address = <function memberships at 0x7bfe53d81440>, local = 'ann-2026'
+label = 'LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'Ann Smith · ...to 2027-12-31' == 'LMS-00001 · ...to 2027-12-31'
+E         
+E         - LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31
+E         ? ------------
+E         + Ann Smith · 2026-01-01 to 2027-12-31
+
+tests/test_labels.py:68: AssertionError
+__________ test_a_list_names_each_row_by_its_label[membership-second] __________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe532d4c50>, tenant=UUID('346cfa44-f537-4162-87e6-a22...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('195fb859-551d-4b6b-ba11-bc6f07493ef6'))), skipped=()))
+address = <function memberships at 0x7bfe53d81440>, local = 'bob-2026'
+label = 'LMS-00002 · Bob Jones · 2026-11-01 to 2027-10-31'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES)
+    def test_a_list_names_each_row_by_its_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        items = app.get(path, headers=JSON, status=200).json["$items"]
+    
+        matching = [item for item in items if is_key(item, table, loaded, local)]
+        assert len(matching) == 1, items
+>       assert matching[0]["$row_label"] == label
+E       AssertionError: assert 'Bob Jones · ...to 2027-10-31' == 'LMS-00002 · ...to 2027-10-31'
+E         
+E         - LMS-00002 · Bob Jones · 2026-11-01 to 2027-10-31
+E         ? ------------
+E         + Bob Jones · 2026-11-01 to 2027-10-31
+
+tests/test_labels.py:68: AssertionError
+_____ test_a_get_names_the_row_by_the_same_label[membership-under-patron] ______
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe4d5970d0>, tenant=UUID('18cff5ed-951e-4e25-9883-831...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('da77fc4e-6f32-41eb-baa0-8d25142a22e8'))), skipped=()))
+address = <function anns_memberships at 0x7bfe56add9e0>, local = 'ann-2026'
+label = 'LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES)
+    def test_a_get_names_the_row_by_the_same_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        row = app.get(f"{path}/{loaded.keys[local]}", headers=JSON, status=200).json
+    
+        assert is_key(row, table, loaded, local)
+>       assert row["$row_label"] == label
+E       AssertionError: assert 'Ann Smith · ...to 2027-12-31' == 'LMS-00001 · ...to 2027-12-31'
+E         
+E         - LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31
+E         ? ------------
+E         + Ann Smith · 2026-01-01 to 2027-12-31
+
+tests/test_labels.py:80: AssertionError
+_______ test_a_get_names_the_row_by_the_same_label[membership-top-level] _______
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe52f1e650>, tenant=UUID('a261bd9c-765c-4066-9c1e-d1c...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('1f27e9e1-be20-41ba-b9b2-0a3ad3556b20'))), skipped=()))
+address = <function memberships at 0x7bfe53d81440>, local = 'ann-2026'
+label = 'LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31'
+
+    @pytest.mark.parametrize(("address", "local", "label"), CASES)
+    def test_a_get_names_the_row_by_the_same_label(librarian, address, local, label):
+        app, loaded = librarian.person.app, librarian.loaded
+        path = address(librarian.tenant, loaded)
+        table = table_of(path)
+    
+        row = app.get(f"{path}/{loaded.keys[local]}", headers=JSON, status=200).json
+    
+        assert is_key(row, table, loaded, local)
+>       assert row["$row_label"] == label
+E       AssertionError: assert 'Ann Smith · ...to 2027-12-31' == 'LMS-00001 · ...to 2027-12-31'
+E         
+E         - LMS-00001 · Ann Smith · 2026-01-01 to 2027-12-31
+E         ? ------------
+E         + Ann Smith · 2026-01-01 to 2027-12-31
+
+tests/test_labels.py:80: AssertionError
+________ test_a_get_names_the_row_by_the_same_label[membership-second] ____
+… 683 lines left out …
+ber', 'why': 'server-managed'} in [{'name': 'membership_uid', 'why': 'identity'}, {'name': 'tenant_uid', 'why': 'server-managed'}, {'name': 'patron_uid'...erver-managed'}, {'name': 'updated_at', 'why': 'server-managed'}, {'name': 'created_by', 'why': 'server-managed'}, ...]
+
+tests/test_numbers.py:70: AssertionError
+_____________ test_a_membership_is_found_by_its_number[number__~] ______________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe51f39850>, tenant=UUID('d5532fb2-c042-4643-a05c-194...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('2a249dc1-a997-49e4-94da-7b3e1b8f8109'))), skipped=()))
+key = 'number__~'
+
+    @pytest.mark.parametrize("key", ["number__~", "$row_label__~"])
+    def test_a_membership_is_found_by_its_number(librarian, key):
+>       found = list_keys(librarian.person.app, f"/tenant/{librarian.tenant}/membership?{key}=LMS-00002")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_numbers.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:128: in list_keys
+    answer = app.get(path, headers=JSON, status=200)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/webtest/app.py:328: in get
+    return self.do_request(req, status=status,
+.venv/lib/python3.13/site-packages/webtest/app.py:653: in do_request
+    self._check_status(status, res)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <webtest.app.TestApp object at 0x7bfe51f39850>, status = 200
+res = <400 Bad Request application/json body=b'{"kind":... {}}'/556>
+
+    def _check_status(self, status, res):
+        if status == '*':
+            return
+        res_status = res.status
+        if (isinstance(status, str) and '*' in status):
+            if re.match(fnmatch.translate(status), res_status, re.I):
+                return
+        if isinstance(status, str):
+            if status == res_status:
+                return
+        if isinstance(status, (list, tuple)):
+            if res.status_int not in status:
+                raise AppError(
+                    "Bad response: %s (not one of %s for %s)\n%s",
+                    res_status, ', '.join(map(str, status)),
+                    res.request.url, res)
+            return
+        if status is None:
+            if res.status_int >= 200 and res.status_int < 400:
+                return
+            raise AppError(
+                "Bad response: %s (not 200 OK or 3xx redirect for %s)\n%s",
+                res_status, res.request.url,
+                res)
+        if status != res.status_int:
+>           raise AppError(
+                "Bad response: %s (not %s)\n%s", res_status, status, res)
+E           webtest.app.AppError: Bad response: 400 Bad Request (not 200)
+E           b'{"kind": "bad-request", "message": "public.membership: a list does not take number__~; it takes $sort, $limit and $offset, the computed values $row_label, $patron, $created_by, $deleted_by and $updated_by, and filters on a column or a computed value: membership_uid, tenant_uid, patron_uid, valid, created_at, updated_at, created_by, updated_by, deleted_at, deleted_by, paid, $row_label, $patron, $created_by, $deleted_by, $updated_by, alone for equals or followed by one of the operator suffixes __null, __@, __~, __!, __>>, __<<, __>, __<", "fields": {}}'
+
+.venv/lib/python3.13/site-packages/webtest/app.py:687: AppError
+___________ test_a_membership_is_found_by_its_number[$row_label__~] ____________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe51f15250>, tenant=UUID('9c0a7e3f-9409-4e86-8523-302...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('8fa01cf3-3668-4f87-8855-f8b13715f43b'))), skipped=()))
+key = '$row_label__~'
+
+    @pytest.mark.parametrize("key", ["number__~", "$row_label__~"])
+    def test_a_membership_is_found_by_its_number(librarian, key):
+        found = list_keys(librarian.person.app, f"/tenant/{librarian.tenant}/membership?{key}=LMS-00002")
+>       assert found == {str(librarian.loaded.keys["bob-2026"])}
+E       AssertionError: assert set() == {'da4a81a9-ca...965efa6827d7'}
+E         
+E         Extra items in the right set:
+E         'da4a81a9-caab-477c-9816-965efa6827d7'
+E         Use -v to get more diff
+
+tests/test_numbers.py:76: AssertionError
+_________ test_a_sent_number_is_refused_and_nothing_is_written[create] _________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe4d7d81d0>, tenant=UUID('f034e25c-4ace-4083-a983-dee...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('e2eed387-238c-4c99-be89-0bc33049acaa'))), skipped=()))
+send = <function send_in_a_create at 0x7bfe53d83100>
+
+    @pytest.mark.parametrize("send", [send_in_a_create, send_in_an_edit], ids=["create", "edit"])
+    def test_a_sent_number_is_refused_and_nothing_is_written(librarian, send):
+>       send(librarian)
+
+tests/test_numbers.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_numbers.py:84: in send_in_a_create
+    assert_refused(answer, {"/values/number": SERVER_MANAGED})
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...p"}}'/187>
+fields = {'/values/number': 'is server-managed, so it is not sent'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/num...c.membership'} == {'/values/num... is not sent'}
+E         
+E         Differing items:
+E         {'/values/number': 'is not a field of public.membership'} != {'/values/number': 'is server-managed, so it is not sent'}
+E         Use -v to get more diff
+
+tests/conftest.py:104: AssertionError
+__________ test_a_sent_number_is_refused_and_nothing_is_written[edit] __________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe533abe50>, tenant=UUID('32503364-bfa5-4d30-b546-7ff...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('2ce067ee-d174-4e99-9ce5-8624833477aa'))), skipped=()))
+send = <function send_in_an_edit at 0x7bfe53d831a0>
+
+    @pytest.mark.parametrize("send", [send_in_a_create, send_in_an_edit], ids=["create", "edit"])
+    def test_a_sent_number_is_refused_and_nothing_is_written(librarian, send):
+>       send(librarian)
+
+tests/test_numbers.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x7bfe533abe50>, tenant=UUID('32503364-bfa5-4d30-b546-7ff...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('2ce067ee-d174-4e99-9ce5-8624833477aa'))), skipped=()))
+
+    def send_in_an_edit(librarian):
+        app, row = librarian.person.app, ann_2026(librarian)
+        form = f"{row}/@@form"
+    
+        answer = app.put_json(
+            form, {"values": {"number": "LMS-99999"}, "version": version_of(app, form)}, headers=JSON, expect_errors=True
+        )
+    
+        # Only the create's words were measured, so this checks where the refusal is, not its words. These three hold
+        # today too (an unknown column is refused at the same place, Q336); the read-back is what shows the change.
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+        assert "/values/number" in answer.json["fields"]
+>       assert app.get(row, headers=JSON, status=200).json.get("number") == "LMS-00001"
+E       assert None == 'LMS-00001'
+E        +  where None = <built-in method get of dict object at 0x7bfe503c3c80>('number')
+E        +    where <built-in method get of dict object at 0x7bfe503c3c80> = {'membership_uid': '5e7738ca-0e3d-45ae-88da-7ed6a388bebd', 'tenant_uid': '32503364-bfa5-4d30-b546-7ff3a36f064c', 'patron_uid': '16f2c949-6844-4ed4-81e4-6e217b9395ee', 'valid': '[2026-01-01,2028-01-01)', ...}.get
+E        +      where {'membership_uid': '5e7738ca-0e3d-45ae-88da-7ed6a388bebd', 'tenant_uid': '32503364-bfa5-4d30-b546-7ff3a36f064c', 'patron_uid': '16f2c949-6844-4ed4-81e4-6e217b9395ee', 'valid': '[2026-01-01,2028-01-01)', ...} = <200 OK application/json body=b'{"member...rg"}'/655>.json
+E        +        where <200 OK application/json body=b'{"member...rg"}'/655> = get('/tenant/32503364-bfa5-4d30-b546-7ff3a36f064c/patron/16f2c949-6844-4ed4-81e4-6e217b9395ee/membership/5e7738ca-0e3d-45ae-88da-7ed6a388bebd', headers={'Accept': 'application/json'}, status=200)
+E        +          where get = <webtest.app.TestApp object at 0x7bfe533abe50>.get
+
+tests/test_numbers.py:101: AssertionError
+________________ test_a_fixture_that_writes_a_number_is_refused ________________
+
+signed_in = <function signed_in.<locals>.make at 0x7bfe52fe2700>
+bttr_load_fixture = functools.partial(<function load at 0x7bfe56a78fe0>, Engine(postgresql+psycopg://bttr@/t_6214ff0dee97?host=%2Ftmp%2Fpgtl35947v), rules=<bttr_erp.rules.Rules object at 0x7bfe53d03d90>)
+tmp_path = PosixPath('/tmp/pytest-of-twillis/pytest-0/test_a_fixture_that_writes_a_n0')
+
+    def test_a_fixture_that_writes_a_number_is_refused(signed_in, bttr_load_fixture, tmp_path):
+        person = signed_in(role="admin")
+        path = tmp_path / "mine.yaml"
+        path.write_text(MINE)
+    
+        with pytest.raises(Refusal) as refused:
+            bttr_load_fixture(path, tenant=person.tenant, as_email=person.email)
+    
+        # the measured words (Q335); today's read "number is not a column of public.membership" (Q338)
+>       assert str(refused.value) == "membership mine: public.membership: number is set by the layer"
+E       AssertionError: assert 'membership m...ic.membership' == 'membership m... by the layer'
+E         
+E         Skipping 36 identical leading characters in diff, use -v to show
+E         - number is set by the layer
+E         + number is not a column of public.membership
+
+tests/test_numbers.py:129: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/147/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/147/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[membership-under-patron]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[membership-top-level]
+FAILED tests/test_labels.py::test_a_list_names_each_row_by_its_label[membership-second]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[membership-under-patron]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[membership-top-level]
+FAILED tests/test_labels.py::test_a_get_names_the_row_by_the_same_label[membership-second]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-under-patron-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-under-patron-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-top-level-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-top-level-list]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-second-record]
+FAILED tests/test_labels.py::test_a_page_shows_the_label[membership-second-list]
+FAILED tests/test_numbers.py::test_the_fixture_numbers_its_memberships_in_file_order[ann-first]
+FAILED tests/test_numbers.py::test_the_fixture_numbers_its_memberships_in_file_order[bob-second]
+FAILED tests/test_numbers.py::test_a_new_membership_gets_the_next_number[json]
+FAILED tests/test_numbers.py::test_a_new_membership_gets_the_next_number[page]
+FAILED tests/test_numbers.py::test_the_form_has_no_number[edit-json] - Assert...
+FAILED tests/test_numbers.py::test_the_form_has_no_number[create-json] - Asse...
+FAILED tests/test_numbers.py::test_a_membership_is_found_by_its_number[number__~]
+FAILED tests/test_numbers.py::test_a_membership_is_found_by_its_number[$row_label__~]
+FAILED tests/test_numbers.py::test_a_sent_number_is_refused_and_nothing_is_written[create]
+FAILED tests/test_numbers.py::test_a_sent_number_is_refused_and_nothing_is_written[edit]
+FAILED tests/test_numbers.py::test_a_fixture_that_writes_a_number_is_refused
+23 failed, 62 passed, 2 warnings in 31.28s
+```
+
+### After the build
+
+```text
+........................................................................ [ 53%]
+...............................................................          [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/147/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/147/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.14-final-0 _______________
+
+Coverage JSON written to file coverage.json
+135 passed, 2 warnings in 59.95s
+```
+
+## Time and cost
+
+| Step | Attempt | Model | Outcome | Minutes | Cost |
+|------|---------|-------|---------|---------|------|
+| dialogue_analyst | 1 | standard | passed | 0.7 | $0.46 |
+| dialogue_planner | 1 | standard | passed | 3.5 | $1.27 |
+| dialogue_architect | 1 | standard | passed | 1.5 | $0.75 |
+| dialogue_check | 1 | standard | passed | 2.7 | $1.23 |
+| merge_questions | 1 | middle | passed | 0.1 | $0.03 |
+| dialogue_analyst | 2 | standard | passed | 0.2 | $0.40 |
+| dialogue_planner | 2 | standard | passed | 1.8 | $0.79 |
+| dialogue_architect | 2 | standard | passed | 0.6 | $0.56 |
+| dialogue_check | 2 | standard | passed | 0.8 | $0.66 |
+| dialogue_analyst | 3 | standard | passed | 0.1 | $0.37 |
+| dialogue_planner | 3 | standard | passed | 1.2 | $0.63 |
+| dialogue_architect | 3 | standard | passed | 0.4 | $0.51 |
+| dialogue_check | 3 | standard | passed | 0.6 | $0.61 |
+| baseline | 1 | - | passed | 0.9 | $0.00 |
+| write_tests | 1 | standard | passed | 2.2 | $0.98 |
+| red | 1 | - | passed | 0.6 | $0.00 |
+| build | 1 | standard | passed | 1.7 | $1.01 |
+| test | 1 | - | passed | 1.0 | $0.00 |
+| architecture_review | 1 | standard | passed | 1.2 | $0.78 |
+| document | 1 | light | passed | 0.2 | $0.01 |
+| converge | 1 | standard | passed | 0.6 | $0.74 |
+| retro | 1 | light | passed | 1.2 | $0.02 |
+| finish | 1 | - | passed | 0.0 | $0.00 |
+
+Total: 24.0 minutes of steps, $11.82.
+Waiting for the operator, and between steps: 20.4 minutes.
+The dialogue's speakers: $8.25 in all, the sum of their rows above.
+
+## Commits on the run's branch
+
+- `ded8ffc Plan: Run L6: numbered memberships`
+- `1501190 Tests: Tests that memberships get Springfield's series numbers: the…`
+- `4130a76 Build: Declared membership's number (series LMS-, 5 digits, no year…`
+- `9aac20b Backlog: A well-bounded change: the numbering policy lives in one…`
+- `bd079d6 Docs: Run L6 numbers each membership in Springfield's series…`
+- `1628041 Retro: Run L6 converged with 135 tests passing and the migrations…`
