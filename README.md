@@ -50,10 +50,9 @@ keeps three rules on every save (bttr_erp `docs/guide/rules.md`):
 
 - Copy the `bttr.rules` line from `app.ini.example` into `app.ini`. Without it the app has no rules, and nothing reports
   it (rules.md section 8).
-- The migrations were regenerated from scratch (the operator's ruling of 2026-11-28), so migrate refuses a database made
-  before this change.
-- Drop and recreate the database (`dropdb bttr_library`, then steps 2 and 4 to 8 above), migrate it, and load
-  `springfield.yaml`.
+- Run step 4 (migrate adds `0005`, the book's, patron's and membership's new fields), then restart `pserve`.
+- Springfield's new descriptions and publishers load only into a new database, since a second load skips every row
+  (bttr_erp `docs/guide/fixtures.md`, section 8). To see them, `dropdb bttr_library`, then run steps 2 and 4 to 8 above.
 
 ## Notes
 
@@ -64,6 +63,13 @@ keeps three rules on every save (bttr_erp `docs/guide/rules.md`):
     a blank To, and a loan that overlaps another of the same copy is refused; each loan also has a due date, its first
     day plus the loan period, and needs a membership of its patron covering its first day;
   - genres are at `/ref/genre?tenant=<t>`.
+- **What each table holds** (the fields of Frappe's Library Management tutorial):
+  - A book has a publisher and a Markdown description, shown formatted on its page.
+  - A book has a cover, which a librarian uploads on the book's form page (PNG, JPEG, GIF or WebP, up to 10 MB). The
+    demo data loads no covers.
+  - A patron has a phone.
+  - A membership has Paid, a text box (bttr does not yet show a yes/no field as a checkbox). It takes `yes` or `no`
+    (also `true` or `false`), and a new membership is not paid. On an edit, emptying the box is refused as required.
 - **How loans and holds are named:** by who and what. A loan is named by its copy and patron, a hold by its book and
   patron, and a copy by its book and barcode. A part through a reference shows that row's whole label, chained. A
   loan's label has no dates; its From and To are shown beside it. The examples are in the comment above `loan` in
