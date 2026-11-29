@@ -1,6 +1,6 @@
-# Run 145
+# Run 145: accepted
 
-*A change run, started 2026-11-29 18:18 UTC.*
+*A change run, started 2026-11-29 18:18 UTC, took 20m 58s, an estimated $8.75 of agent time.*
 
 ## The request
 
@@ -374,3 +374,514 @@ Notes never hold the dialogue open; the plan above is what is built. Reply with 
 - Language paradigms: plain Python module constants and pytest fixtures and parametrisation, as the existing tests already use.
 - Parametrised tests: record, marking, the not-public tables and the query refusals are each one test with a table of cases, and the table list is derived from declared_tables().
 - Prior art: this follows Frappe's portal pages and its published flag that defaults off. Authors and availability are left out by the operator's ruling instead of built ahead of bttr_erp.
+
+## How it went
+
+| Step | Attempt | Result |
+|------|---------|--------|
+| dialogue_analyst | 1 | passed |
+| dialogue_planner | 1 | passed |
+| dialogue_architect | 1 | passed |
+| dialogue_check | 1 | passed |
+| dialogue_analyst | 2 | passed |
+| dialogue_planner | 2 | passed |
+| dialogue_architect | 2 | passed |
+| dialogue_check | 2 | passed |
+| dialogue_analyst | 3 | passed |
+| dialogue_planner | 3 | passed |
+| dialogue_architect | 3 | passed |
+| dialogue_check | 3 | passed |
+| baseline | 1 | passed |
+| write_tests | 1 | passed |
+| red | 1 | passed |
+| build | 1 | passed |
+| test | 1 | passed |
+| architecture_review | 1 | passed |
+| document | 1 | passed |
+| converge | 1 | passed |
+| retro | 1 | passed |
+| finish | 1 | passed |
+
+**Outcome: accepted.** the tests pass and the review found the result matches the request, the plan and the ideals
+
+## The review: accept
+
+- Everything the request and the approved plan ask for is built: the guest list and book pages, exactly the six ruled columns, published defaulting to false with the fixture publishing both books, the bttr.public setting, the README, the CHANGELOG and the backlog entries.
+- The 0006 migration matches the designer output measured in Q324, and the tests the factory ran show 110 passed.
+- Every test case in plan item 8 is present with the planned data and checks, including the 200 check before each refusal and the parametrised check over every non-book table.
+- One test breaks the readability ideal: test_the_tables_page_links_to_books_and_no_other_table works out each linked table with a chain of three splits inside a set comprehension. The run's own backlog already suggests a named helper for it; take that tidy in a later run.
+- No test checks the README's statement that /public/<t> answers 404 without the bttr.public line; it rests on bttr_erp's documentation.
+
+## Sprint review
+
+For the operator at merge: what to take into the next request.
+
+### Unbuilt
+
+- none
+
+### Requirement changes proposed
+
+- none
+
+### Ideals reported broken
+
+- Prefer plain statements and named intermediate values over compression: tests/test_public.py test_the_tables_page_links_to_books_and_no_other_table finds each linked table with `href.split(prefix, 1)[1].split("?")[0].split("/")[0]` inside a set comprehension over a generator, which a reader has to work out in their head.
+
+### Implementation details
+
+- The comment above `published` in bttr_library/declaration.yaml is two lines where the plan said one line; it has the same content (public-pages.md, defaults off as Frappe's does, ruling 2026-11-29, not optional like membership.paid).
+- README.md's section on bringing an existing demo database up to date folds the bttr.public line, 0006 and the unpublished-books point into the existing bullets instead of adding separate ones, as the plan check's note suggested; the plan's points are all there.
+- README.md's Public catalogue section adds one sentence saying Published is a text box, as Paid is, taken from a plan-check note that was not in the plan.
+- The cover test adds a check that the librarian can fetch the unpublished book's cover (200) before the guest is refused it (404).
+- docs/backlog.md has four tidy entries the plan did not list: the PNG and upload code copied from test_fields.py, the split chain in the tables-page test, a fifth copy of the save-then-find-key pattern, and a third copy of the book addresses.
+- last-generated.yaml has the same git hashes as declaration.yaml, the new comment included; this is the designer's unchanged output for the declaration as built.
+- The 'bttr_erp lacks' entry for authors and availability names both BOOK_COLUMNS and README's Public catalogue list, following the architect's note.
+
+### Architect's warnings
+
+- none
+
+### Architect's suggestions
+
+- Move test_fields.py's and test_public.py's shared PNG and cover upload into tests/conftest.py as PNG and upload_cover(app, row), so a change in how the form takes an image is one edit.
+- Give tests/test_public.py test_the_tables_page_links_to_books_and_no_other_table a named helper for the three chained splits that find a linked table, so the test reads without working the chain out.
+- Have tests/test_public.py new_book use the conftest add_row the existing backlog entry proposes, the fifth copy of save-then-find-the-new-key.
+- Have tests/test_public.py staff_book and its other /tenant/<t>/book paths use the shared address helpers the L4 tidy proposes for conftest.py, the third place book addresses are written.
+- When bttr_erp shows linked rows and worked-out values to guests, add authors and availability to bttr_library/public.py BOOK_COLUMNS and to README.md's Public catalogue list in the same run.
+
+## What changed
+
+Run L5 (20261129-181818-run-l5-the-public-catalogue-a) adds Springfield's public catalogue. A guest who is not signed in can read the published books as a list at /public/<t>/book and as one page per book at /public/<t>/book/<b>. /public/<t> links only to books. A guest sees a book's title, ISBN, genre, publisher, description and cover; authors and copy availability stay hidden until bttr_erp supports them. A new Published column defaults to no, and Springfield's two books are published. The change is migration 0006-add-book-published, which the designer generated. app.ini.example gains bttr.public, and an existing app.ini needs that line copied in, or the guest pages answer 404. An existing demo database migrates forward, but its books stay unpublished because a second fixture load skips every row; they must be published on their form pages or the database recreated. The test run passed (110 passed, 2 warnings), adding 214 lines and removing none, with coverage going from 90.5% to 90.9%. The generated migration's SQL has lines over the 120-character limit; they were left as generated.
+
+## Smells
+
+Measured by the factory and reported, never a reason a step went back: tidy them at merge or in a later tidy.
+
+- build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0006-add-book-published.down.sql:1 (280), bttr_library/migrations/0006-add-book-published.down.sql:8 (896), bttr_library/migrations/0006-add-book-published.down.sql:9 (342), bttr_library/migrations/0006-add-book-published.down.sql:11 (658), bttr_library/migrations/0006-add-book-published.down.sql:12 (234), bttr_library/migrations/0006-add-book-published.down.sql:14 (453), bttr_library/migrations/0006-add-book-published.down.sql:17 (425), bttr_library/migrations/0006-add-book-published.down.sql:18 (235), bttr_library/migrations/0006-add-book-published.down.sql:20 (141), bttr_library/migrations/0006-add-book-published.up.sql:1 (280), bttr_library/migrations/0006-add-book-published.up.sql:8 (441), bttr_library/migrations/0006-add-book-published.up.sql:9 (235), bttr_library/migrations/0006-add-book-published.up.sql:11 (141), bttr_library/migrations/0006-add-book-published.up.sql:13 (453), bttr_library/migrations/0006-add-book-published.up.sql:16 (658), bttr_library/migrations/0006-add-book-published.up.sql:17 (234), bttr_library/migrations/0006-add-book-published.up.sql:19 (896), bttr_library/migrations/0006-add-book-published.up.sql:20 (342)
+
+## What the factory measured
+
+- The tests after the build, as the factory ran them (test, attempt 1): passed. The test command's last line: `110 passed, 2 warnings in 49.32s`
+- Lines of tests this run added: 214; the codebase's budget for one run: 300, so within it.
+- Lines of tests this run removed or rewrote: 0; test files deleted: none. A test cut removes lines: none were cut only if this is 0.
+- Smells found: build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0006-add-book-published.down.sql:1 (280), bttr_library/migrations/0006-add-book-published.down.sql:8 (896), bttr_library/migrations/0006-add-book-published.down.sql:9 (342), bttr_library/migrations/0006-add-book-published.down.sql:11 (658), bttr_library/migrations/0006-add-book-published.down.sql:12 (234), bttr_library/migrations/0006-add-book-published.down.sql:14 (453), bttr_library/migrations/0006-add-book-published.down.sql:17 (425), bttr_library/migrations/0006-add-book-published.down.sql:18 (235), bttr_library/migrations/0006-add-book-published.down.sql:20 (141), bttr_library/migrations/0006-add-book-published.up.sql:1 (280), bttr_library/migrations/0006-add-book-published.up.sql:8 (441), bttr_library/migrations/0006-add-book-published.up.sql:9 (235), bttr_library/migrations/0006-add-book-published.up.sql:11 (141), bttr_library/migrations/0006-add-book-published.up.sql:13 (453), bttr_library/migrations/0006-add-book-published.up.sql:16 (658), bttr_library/migrations/0006-add-book-published.up.sql:17 (234), bttr_library/migrations/0006-add-book-published.up.sql:19 (896), bttr_library/migrations/0006-add-book-published.up.sql:20 (342)
+- Coverage: 90.5% before, 90.9% after (+0.4).
+
+## Coverage
+
+Coverage: 90.5% before, 90.9% after (+0.4).
+
+## The tests before and after the build
+
+### Before the build
+
+```text
+EEEEEEEEEEEEEEEEEEEEEEEEEEE                                              [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_the_guests_list_shows_each_published_book_linked_to_its_page _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_52de8ede5d9a?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_books_public_page_shows_its_own_columns_and_nothing_else[hobbit] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_d9c960bcf11f?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_books_public_page_shows_its_own_columns_and_nothing_else[pippi] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_7d914ea0cc2b?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+___ ERROR at setup of test_the_tables_page_links_to_books_and_no_other_table ___
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_de874e73fd03?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+________ ERROR at setup of test_the_fixture_publishes_each_book[hobbit] ________
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_014649553234?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.
+… 483 lines left out …
+:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_query_key_naming_an_unlisted_column_is_refused[sort-published] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_a087db39e416?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_query_key_naming_an_unlisted_column_is_refused[filter-published] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_d190b931520c?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_query_key_naming_an_unlisted_column_is_refused[sort-unlisted-column] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_cc3b3d4f657a?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_a_query_key_naming_an_unlisted_column_is_refused[sort-a-name-book-lacks] _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_0c260e146a1d?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+_ ERROR at setup of test_another_tenants_published_book_is_not_found_under_this_tenant _
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_ab7571bf9c40?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+______ ERROR at setup of test_a_guests_post_is_refused_and_writes_nothing ______
+
+bttr_settings = {'sqlalchemy.url': 'postgresql+psycopg://bttr@/t_6e3a535f99f4?host=/tmp/pgv1541hqf', 'bttr.session.secret': "a secret for an app's tests alone", 'bttr.session.secure': 'false', 'bttr.migrations': 'bttr_library:migrations', ...}
+
+    @pytest.fixture
+    def bttr_settings(bttr_settings):
+        """bttr's test settings with the public declaration app.ini.example names (bttr_erp docs/guide/public-pages.md).
+    
+        bttr_settings is a plain dict and signed_in's clients share bttr_app (Q325). Until app.ini.example has its
+        bttr.public line, this raises KeyError, and every test that builds the app errors at setup for that reason.
+        """
+>       return {**bttr_settings, "bttr.public": example_setting("bttr.public")}
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/conftest.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:28: in example_setting
+    return ini["app:main"][name]
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Section: app:main>, key = 'bttr.public'
+
+    def __getitem__(self, key):
+        if not self._parser.has_option(self._name, key):
+>           raise KeyError(key)
+E           KeyError: 'bttr.public'
+
+../../codebases/bttr_library-d718aaab/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/configparser.py:1285: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/145/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/145/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_public.py::test_the_guests_list_shows_each_published_book_linked_to_its_page
+ERROR tests/test_public.py::test_a_books_public_page_shows_its_own_columns_and_nothing_else[hobbit]
+ERROR tests/test_public.py::test_a_books_public_page_shows_its_own_columns_and_nothing_else[pippi]
+ERROR tests/test_public.py::test_the_tables_page_links_to_books_and_no_other_table
+ERROR tests/test_public.py::test_the_fixture_publishes_each_book[hobbit] - Ke...
+ERROR tests/test_public.py::test_the_fixture_publishes_each_book[pippi] - Key...
+ERROR tests/test_public.py::test_a_new_book_is_not_published_until_marked - K...
+ERROR tests/test_public.py::test_a_librarian_marks_a_book_published_on_its_form_page[typed-yes-publishes-a-new-book]
+ERROR tests/test_public.py::test_a_librarian_marks_a_book_published_on_its_form_page[typed-no-takes-the-hobbit-down]
+ERROR tests/test_public.py::test_a_cover_is_served_to_a_guest_only_on_a_published_book
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[genre]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[author]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[book_author]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[copy]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[patron]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[loan]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[hold]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[library_settings]
+ERROR tests/test_public.py::test_a_table_not_declared_public_is_not_found[membership]
+ERROR tests/test_public.py::test_no_table_below_a_public_book_is_found[copy]
+ERROR tests/test_public.py::test_no_table_below_a_public_book_is_found[book_author]
+ERROR tests/test_public.py::test_a_query_key_naming_an_unlisted_column_is_refused[sort-published]
+ERROR tests/test_public.py::test_a_query_key_naming_an_unlisted_column_is_refused[filter-published]
+ERROR tests/test_public.py::test_a_query_key_naming_an_unlisted_column_is_refused[sort-unlisted-column]
+ERROR tests/test_public.py::test_a_query_key_naming_an_unlisted_column_is_refused[sort-a-name-book-lacks]
+ERROR tests/test_public.py::test_another_tenants_published_book_is_not_found_under_this_tenant
+ERROR tests/test_public.py::test_a_guests_post_is_refused_and_writes_nothing
+2 warnings, 27 errors in 3.15s
+```
+
+### After the build
+
+```text
+........................................................................ [ 65%]
+......................................                                   [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/145/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/145/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.14-final-0 _______________
+
+Coverage JSON written to file coverage.json
+110 passed, 2 warnings in 49.32s
+```
+
+## Time and cost
+
+| Step | Attempt | Model | Outcome | Minutes | Cost |
+|------|---------|-------|---------|---------|------|
+| dialogue_analyst | 1 | standard | passed | 0.6 | $0.53 |
+| dialogue_planner | 1 | standard | passed | 1.9 | $0.81 |
+| dialogue_architect | 1 | standard | passed | 0.8 | $0.46 |
+| dialogue_check | 1 | standard | passed | 1.4 | $0.59 |
+| dialogue_analyst | 2 | standard | passed | 0.2 | $0.27 |
+| dialogue_planner | 2 | standard | passed | 1.9 | $0.69 |
+| dialogue_architect | 2 | standard | passed | 0.7 | $0.45 |
+| dialogue_check | 2 | standard | passed | 1.1 | $0.60 |
+| dialogue_analyst | 3 | standard | passed | 0.2 | $0.26 |
+| dialogue_planner | 3 | standard | passed | 0.9 | $0.44 |
+| dialogue_architect | 3 | standard | passed | 0.4 | $0.34 |
+| dialogue_check | 3 | standard | passed | 1.5 | $0.71 |
+| baseline | 1 | - | passed | 0.7 | $0.00 |
+| write_tests | 1 | standard | passed | 1.8 | $0.69 |
+| red | 1 | - | passed | 0.1 | $0.00 |
+| build | 1 | standard | passed | 1.8 | $0.90 |
+| test | 1 | - | passed | 0.9 | $0.00 |
+| architecture_review | 1 | standard | passed | 0.8 | $0.51 |
+| document | 1 | light | passed | 0.2 | $0.01 |
+| converge | 1 | standard | passed | 0.8 | $0.48 |
+| retro | 1 | light | passed | 0.8 | $0.01 |
+| finish | 1 | - | passed | 0.0 | $0.00 |
+
+Total: 19.2 minutes of steps, $8.75.
+Waiting for the operator, and between steps: 1.7 minutes.
+The dialogue's speakers: $6.16 in all, the sum of their rows above.
+
+## Commits on the run's branch
+
+- `ce14d0f Plan: Run L5: the public catalogue`
+- `94500b3 Tests: tests/test_public.py checks, as a signed-out guest…`
+- `9b28ce4 Build: Added book.published (BOOLEAN NOT NULL DEFAULT false) to the…`
+- `5761d11 Backlog: A clean, data-driven change with no warnings: what is public…`
+- `4bfc252 Docs: Run L5 (20261129-181818-run-l5-the-public-catalogue-a) adds…`
+- `a28f1a8 Retro: Run L5 converged with 110 passing tests, but the planning…`
