@@ -16,5 +16,5 @@ CREATE TABLE copy (
 );
 COMMENT ON TABLE copy IS 'bttr: label book_uid barcode';
 CREATE VIEW summary_view__copy AS
-SELECT copy.copy_uid, copy.tenant_uid, copy.book_uid, copy.barcode, copy.shelf, copy.created_at, copy.updated_at, copy.created_by, copy.updated_by, copy.deleted_at, copy.deleted_by, nullif(concat_ws(' · ', nullif(nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), ''), ''), nullif(concat_ws(' ', nullif(CAST(copy.barcode AS TEXT), '')), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), '') AS "$book" 
+SELECT copy.copy_uid, copy.tenant_uid, copy.book_uid, copy.barcode, copy.shelf, copy.created_at, copy.updated_at, copy.created_by, copy.updated_by, copy.deleted_at, copy.deleted_by, nullif(concat_ws(' · ', nullif(nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), ''), ''), nullif(concat_ws(' ', nullif(CAST(copy.barcode AS TEXT), '')), '')), '') AS "$row_label", nullif(concat_ws(' ', nullif(CAST(book_1.title AS TEXT), '')), '') AS "$book"
 FROM copy LEFT OUTER JOIN book AS book_1 ON book_1.book_uid = copy.book_uid AND book_1.tenant_uid = copy.tenant_uid;

@@ -16,5 +16,5 @@ CREATE TABLE patron (
 CREATE TRIGGER "patron_record_history" AFTER INSERT OR UPDATE OR DELETE ON "public"."patron" FOR EACH ROW EXECUTE FUNCTION "public"."keep_record_history"();
 COMMENT ON TABLE patron IS 'bttr: label given_name family_name';
 CREATE VIEW summary_view__patron AS
-SELECT patron.patron_uid, patron.tenant_uid, patron.given_name, patron.family_name, patron.email, patron.created_at, patron.updated_at, patron.created_by, patron.updated_by, patron.deleted_at, patron.deleted_by, nullif(concat_ws(' ', nullif(CAST(patron.given_name AS TEXT), ''), nullif(CAST(patron.family_name AS TEXT), '')), '') AS "$row_label" 
+SELECT patron.patron_uid, patron.tenant_uid, patron.given_name, patron.family_name, patron.email, patron.created_at, patron.updated_at, patron.created_by, patron.updated_by, patron.deleted_at, patron.deleted_by, nullif(concat_ws(' ', nullif(CAST(patron.given_name AS TEXT), ''), nullif(CAST(patron.family_name AS TEXT), '')), '') AS "$row_label"
 FROM patron;
