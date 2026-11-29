@@ -26,8 +26,21 @@ What the library needs later, and what bttr_erp lacks that the library found.
 - The limit is not guarded against two saves at once (rules.md section 7).
 - Suggestion: bttr_library/rules.py spells bttr's key name `loan_uid` twice (`loan["loan_uid"]` and `"loan_uid__!"`); name it once in the module, so a change in how bttr names a key is one edit (B1).
 - Suggestion: tests/test_rules.py `run` reads steps as positional tuples and `made[which]` by index, with `None` placeholders for edits; give lends and edits small named step types so a case reads without counting positions.
-- Suggestion: tests/test_overlap.py `post_loan` and tests/test_rules.py `lend_step` both post a loan and compare `list_keys` before and after; have `post_loan` call conftest's `lend` and move the before/after check to tests/conftest.py.
+- Suggestion: "save, then find the one new key by `list_keys` before and after" is written out in tests/test_overlap.py `post_loan`, tests/test_rules.py `lend_step`, tests/test_pages.py `test_a_librarian_adds_a_row_and_reads_its_page` and (run L4) tests/test_fields.py `test_each_new_field_round_trips_over_json`; give tests/conftest.py one `add_row(app, path, values)` built on `save` that returns the new key, and have all four call it (test_pages.py:42 and test_overlap.py:12 still hand-write `save`'s post).
 - Suggestion: tests/test_rules.py `copy_loans` finds a copy's book by splitting its fixture name at "-", which breaks for a book whose local name has a hyphen; look the book up in a small map or pass it, as test_overlap.py does.
+
+## bttr_erp lacks (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
+
+- A yes/no column shows as a text box, not a checkbox (the operator's 'a' to Q315, 2026-11-29); when bttr_erp gains a checkbox, change tests/test_fields.py's `paid` case of `test_each_new_field_has_its_control_on_the_form_page` (`("input", "text")`), `test_paid_on_the_form_page`'s typed values, and README.md's Paid bullet in the same run.
+- bttr_erp's docs do not say how a BOOLEAN shows on the form page or reads back (Q312).
+- bttr_erp's docs do not say that a fixture takes the strings "true" and "false" for a boolean (Q317), or that a JSON save takes a JSON boolean (Q320).
+- bttr_erp's docs do not say how the designer names one change file for several new columns (Q313).
+
+## Tidies (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
+
+- Springfield's demo has no paid membership, since the ruling names only descriptions and publishers for the fixture.
+- Suggestion: the addresses of the book list, the patron list and Ann's memberships are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, `anns_memberships`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit.
+- Warning: the comment on `paid` in bttr_library/declaration.yaml says bttr_library/rules.py does not read it; the draft-and-submitted run that makes a valid membership depend on `paid` must change that comment and rerun the designer.
 
 ## Tidies (found by run 20261128-142825-run-l2-labels-on-loans-and)
 

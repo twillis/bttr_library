@@ -15,6 +15,8 @@ tables:
       - {name: given_name}
       - {name: family_name}
 
+  # A book's label stays title, so its Markdown description never becomes the label
+  # (bttr_erp docs/guide/declaring-a-table.md section 4 step 4, and section 5 'A label').
   - name: book                      # a title the library holds
     archetype: entity
     label: title
@@ -22,6 +24,11 @@ tables:
       - {name: title}
       - {name: isbn, optional: true}
       - {name: genre_uid, references: genre, optional: true}
+      - {name: publisher, optional: true}
+      - {name: description, text: markdown, optional: true}
+      # uploaded on the book's form page; Springfield's fixture sets none (ruling of 2026-11-29). Optional, since a
+      # required image would make the fixture refuse to load (declaring-a-table.md section 6).
+      - {name: cover, image: true, optional: true}
 
   - name: book_author               # a book has many authors, an author many books
     archetype: link
@@ -43,6 +50,7 @@ tables:
       - {name: given_name}
       - {name: family_name}
       - {name: email, optional: true}
+      - {name: phone, optional: true}
 
   # A loan is named by its copy and patron, "The Hobbit · 0001 · Ann Smith"; a hold by its book and patron,
   # "Pippi Longstocking · Ann Smith"; a copy by its book and barcode, "The Hobbit · 0001". A part through a reference
@@ -79,3 +87,7 @@ tables:
     archetype: period-fact
     parent: patron
     label: [patron_uid, valid]
+    columns:
+      # paid: yes or no, typed as yes or no on the form page (Q315); not optional, so a membership is never
+      # unknown. bttr_library/rules.py does not read it.
+      - {name: paid, type: BOOLEAN, default: "false"}

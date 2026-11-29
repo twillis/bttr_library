@@ -19,8 +19,21 @@ tables:
 
   - name: book
     rows:
-      hobbit: {title: The Hobbit, isbn: "9780261102217", genre_uid: fiction}
-      pippi: {title: Pippi Longstocking, genre_uid: childrens}
+      hobbit:
+        title: The Hobbit
+        isbn: "9780261102217"
+        genre_uid: fiction
+        publisher: HarperCollins
+        description: |
+          Bilbo Baggins, a *hobbit*, is swept into a quest for a dragon's gold.
+
+          The first of Tolkien's books of Middle-earth.
+      pippi:
+        title: Pippi Longstocking
+        genre_uid: childrens
+        publisher: Rabén & Sjögren
+        description: |
+          The *strongest* girl in the world lives alone at Villa Villekulla with a horse and a monkey.
 
   - name: book_author
     rows:
