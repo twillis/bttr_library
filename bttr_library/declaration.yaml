@@ -85,12 +85,15 @@ tables:
       - {name: loan_limit, type: INTEGER, default: "5"}
     checks: {loan_period_days_positive: "loan_period_days > 0", loan_limit_positive: "loan_limit > 0"}
 
-  # a patron's membership, from its first day to its last; two of one patron never overlap; a loan starts inside one.
+  # a patron's membership, from its first day to its last. A new membership is a draft; once submitted it counts and
+  # is locked. Two submitted memberships of one patron never overlap, and a loan starts inside a submitted one. An
+  # admin cancels a membership and amends it into a draft copy, LMS-00001-1.
   # Each is numbered by its tenant's series, LMS-00001, LMS-00002 and on, and named "<number> · <patron> · <first day>
-  # to <last day>" (bttr_erp docs/guide/declaring-a-table.md, sections 4 and 7).
+  # to <last day>" (bttr_erp docs/guide/declaring-a-table.md, sections 4, 7 and 8).
   - name: membership
     archetype: period-fact
     parent: patron
+    submittable: true
     label: [number, patron_uid, valid]
     columns:
       # Frappe's LMS.#####: no year, and gaps allowed (requirements/rulings.md, 2026-11-29, the orchestrator's reading).

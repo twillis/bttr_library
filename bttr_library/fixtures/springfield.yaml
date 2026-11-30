@@ -54,10 +54,12 @@ tables:
       ann: {given_name: Ann, family_name: Smith, email: ann@example.org}
       bob: {given_name: Bob, family_name: Jones}
 
-  - name: membership                # listed before the loans it covers (rules.md section 6)
+  # loaded submitted, so the demo's loans stand: only a submitted membership covers a loan. Listed before the loans it
+  # covers, so each is submitted before they are written (rules.md section 6; fixtures.md section 1).
+  - name: membership
     rows:
-      ann-2026: {patron_uid: ann, valid: "[2026-01-01,2028-01-01)"}
-      bob-2026: {patron_uid: bob, valid: "[2026-11-01,2027-11-01)"}
+      ann-2026: {patron_uid: ann, valid: "[2026-01-01,2028-01-01)", document_status: submitted}
+      bob-2026: {patron_uid: bob, valid: "[2026-11-01,2027-11-01)", document_status: submitted}
 
   - name: loan                      # a range is PostgreSQL's range text: from the first day, up to the day after the last
     rows:
