@@ -10,7 +10,7 @@ import base64
 import pytest
 import webtest
 
-from conftest import HTML, JSON, anns_memberships, form_holding, list_keys, save
+from conftest import ANNS_FREE_SPAN, HTML, JSON, anns_memberships, draft_membership, form_holding, list_keys, save
 
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
@@ -75,7 +75,7 @@ def test_each_new_field_has_its_control_on_the_form_page(librarian, address, col
         ),
         (patrons, {"given_name": "Cy", "family_name": "Lee", "phone": "555-0100"}, {"phone": "555-0100"}),
         # both ranges after Ann's fixture membership, which ends 2028-01-01, and apart from each other (Q320)
-        (anns_memberships, {"valid": "[2028-01-01,2029-01-01)", "paid": True}, {"paid": True}),
+        (anns_memberships, {"valid": ANNS_FREE_SPAN, "paid": True}, {"paid": True}),
         (anns_memberships, {"valid": "[2029-01-01,2030-01-01)"}, {"paid": False}),
     ],
     ids=["book", "patron", "membership-paid", "membership-paid-left-out-is-not-paid"],
@@ -140,7 +140,8 @@ def test_a_librarian_uploads_a_cover_on_the_books_form(librarian):
     ids=["typed-yes-is-paid", "cleared-is-refused"],
 )
 def test_paid_on_the_form_page(librarian, typed, status, stored):
-    app, row = librarian.person.app, fixture_membership(librarian, "ann", "ann-2026")
+    # a draft: the fixture's memberships load submitted, so locked
+    app, row = librarian.person.app, draft_membership(librarian)
     form = form_holding(app.get(f"{row}/@@form", headers=HTML, status=200), "paid")
     form["paid"] = typed
 

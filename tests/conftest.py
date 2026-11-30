@@ -93,6 +93,28 @@ def anns_memberships(t, loaded) -> str:
     return f"/tenant/{t}/patron/{loaded.keys['ann']}/membership"
 
 
+# The span after Ann's fixture membership, [2026-01-01,2028-01-01), as range text and as its first and last day.
+ANNS_FREE_SPAN = "[2028-01-01,2029-01-01)"
+ANNS_FREE_DAYS = ("2028-01-01", "2028-12-31")
+
+# The loan rule's refusal: no submitted membership of the patron covers the loan's first day.
+OUTSIDE = {"/values/valid": "starts on a day no submitted membership of this patron covers"}
+
+
+def move(app, row: str, name: str):
+    """A document's move (submit, cancel or amend) over JSON at a row's address; the answer, a refusal included."""
+    return app.post_json(f"{row}/@@{name}", {}, headers=JSON, expect_errors=True)
+
+
+def draft_membership(librarian) -> str:
+    """A new membership for Ann at ANNS_FREE_SPAN, saved over JSON, so a draft (LMS-00003); its row address."""
+    path = anns_memberships(librarian.tenant, librarian.loaded)
+    answer = save(librarian.person.app, path, {"valid": ANNS_FREE_SPAN})
+    assert answer.status_int == 201, answer.text
+    (key,) = answer.json["state"]["key"].values()
+    return f"{path}/{key}"
+
+
 def version_of(app, form: str) -> str:
     """The version a row's @@form address reads at; an edit sends it back."""
     return app.get(form, headers=JSON, status=200).json["state"]["version"]
