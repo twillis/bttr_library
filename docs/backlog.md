@@ -21,12 +21,12 @@ What the library needs later, and what bttr_erp lacks that the library found.
 
 - `due_on` is set on a create only, so an edit that moves a loan's start leaves its due date where it was (Frappe's tutorial sets it once at issue too); left for a later tidy.
 - A return that sends `valid` re-runs the membership check on the loan's first day; harmless, since it was covered when lent.
-- An edit or removal of a membership is not checked against the loans it covered (Frappe does not either).
+- A membership's cancel is not checked against the loans it covered (Frappe's link check, on bttr_erp's backlog); run L7 locked a submitted membership's edit and removal, and a draft covers no loan, so the cancel is what is left.
 - The due date is not shown before the save (rules.md section 9).
 - The limit is not guarded against two saves at once (rules.md section 7).
 - Suggestion: bttr_library/rules.py spells bttr's key name `loan_uid` twice (`loan["loan_uid"]` and `"loan_uid__!"`); name it once in the module, so a change in how bttr names a key is one edit (B1).
 - Suggestion: tests/test_rules.py `run` reads steps as positional tuples and `made[which]` by index, with `None` placeholders for edits; give lends and edits small named step types so a case reads without counting positions.
-- Suggestion: "save, then find the one new key by `list_keys` before and after" is written out in tests/test_overlap.py `post_loan`, tests/test_rules.py `lend_step`, tests/test_pages.py `test_a_librarian_adds_a_row_and_reads_its_page` and (run L4) tests/test_fields.py `test_each_new_field_round_trips_over_json`; give tests/conftest.py one `add_row(app, path, values)` built on `save` that returns the new key, and have all four call it (test_pages.py:42 and test_overlap.py:12 still hand-write `save`'s post); run L5 added a fifth, tests/test_public.py `new_book`.
+- Suggestion: "save, then find the one new key by `list_keys` before and after" is written out in tests/test_overlap.py `post_loan`, tests/test_rules.py `lend_step`, tests/test_pages.py `test_a_librarian_adds_a_row_and_reads_its_page` and (run L4) tests/test_fields.py `test_each_new_field_round_trips_over_json`; give tests/conftest.py one `add_row(app, path, values)` built on `save` that returns the new key, and have all four call it (test_pages.py:42 and test_overlap.py:12 still hand-write `save`'s post); run L5 added a fifth, tests/test_public.py `new_book`; run L7 added three that read the key from the answer's `state.key` instead (tests/conftest.py `draft_membership`, tests/test_documents.py `test_only_a_submitted_membership_covers_a_loan` and `test_a_draft_may_overlap_but_its_submit_is_refused`), which is the simpler way for `add_row` to find it.
 - Suggestion: tests/test_rules.py `copy_loans` finds a copy's book by splitting its fixture name at "-", which breaks for a book whose local name has a hyphen; look the book up in a small map or pass it, as test_overlap.py does.
 
 ## bttr_erp lacks (found by run 20261129-153351-run-l4-the-tutorial-s-fields-a, L4)
@@ -40,7 +40,6 @@ What the library needs later, and what bttr_erp lacks that the library found.
 
 - Springfield's demo has no paid membership, since the ruling names only descriptions and publishers for the fixture.
 - Suggestion: the addresses of the book list and the patron list are written out both in tests/test_pages.py `CASES` and in tests/test_fields.py `books`, `patrons`, and run L5 wrote the book addresses again in tests/test_public.py `staff_book`, `new_book` and `test_a_guests_post_is_refused_and_writes_nothing`; move them beside `loans_of` in tests/conftest.py, so a change of parent or path is one edit. Run L6 moved Ann's memberships to tests/conftest.py `anns_memberships` (used by test_fields.py, test_labels.py, test_numbers.py); still left: test_pages.py's Ann case, test_rules.py `create`'s membership path, and tests/test_numbers.py `test_the_fixture_numbers_its_memberships_in_file_order`, which spells a patron's membership address itself; make it `memberships_of(t, loaded, patron)`, as `loans_of` is, and have all of them call it.
-- Warning: the comment on `paid` in bttr_library/declaration.yaml says bttr_library/rules.py does not read it; the draft-and-submitted run that makes a valid membership depend on `paid` must change that comment and rerun the designer.
 
 ## bttr_erp lacks (found by run 20261129-181818-run-l5-the-public-catalogue-a, L5)
 
@@ -63,7 +62,16 @@ What the library needs later, and what bttr_erp lacks that the library found.
 
 - Springfield's demo has no membership with a gap in its numbers.
 - The edit case of tests/test_numbers.py `test_a_sent_number_is_refused_and_nothing_is_written` does not check the refusal's words, since only the create's were measured.
-- Suggestion: the free span after Ann's fixture membership, `[2028-01-01,2029-01-01)`, is written out in tests/test_pages.py `CASES`, tests/test_fields.py, and twice in tests/test_numbers.py (plus its days in `make_on_the_page`); name it once in tests/conftest.py beside `anns_memberships`, so a change to Ann's row in springfield.yaml is one edit.
+
+## bttr_erp lacks (found by run 20261130-002857-run-l7-submittable-memberships-a-librari, L7)
+
+- json-saves.md section 7 does not say how a submit that breaks a period's no-overlap rule is refused (409 `conflict`, empty fields, Q344).
+- json-saves.md does not word a locked document's refusals (edit, delete, a second amend; Q346, Q347, Q349); tests/test_documents.py rests on the measured words.
+
+## Tidies (found by run 20261130-002857-run-l7-submittable-memberships-a-librari, L7)
+
+- Suggestion: a fixture membership's row address is spelled in tests/test_fields.py `fixture_membership`, tests/test_documents.py `ann_2026` and inline in its `test_the_fixtures_memberships_load_submitted`, and `read(app, row)` is defined in both files; move `fixture_membership` and `read` to tests/conftest.py beside `anns_memberships` and have both files call them.
+- Suggestion: tests/test_documents.py builds bttr's refusal prefix `"public.membership: "` by hand in three tests (`test_a_move_its_state_does_not_allow_is_refused`, `test_a_submitted_membership_is_locked`, `test_a_draft_may_overlap_but_its_submit_is_refused`); name it once in the module (`refused(words, row)`), so a change in how bttr_erp prefixes a database refusal, or a schema other than `public`, is one edit.
 
 ## Tidies (found by run 20261128-142825-run-l2-labels-on-loans-and)
 
