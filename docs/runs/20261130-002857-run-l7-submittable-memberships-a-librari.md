@@ -1,6 +1,6 @@
-# Run 150
+# Run 150: accepted
 
-*A change run, started 2026-11-30 00:28 UTC.*
+*A change run, started 2026-11-30 00:28 UTC, took 91m 40s, an estimated $10.12 of agent time.*
 
 ## The request
 
@@ -638,3 +638,461 @@ Notes never hold the dialogue open; the plan above is what is built. Reply with 
 - Language paradigms: plain Python, with a dict merge for the filter and pytest parametrisation; nothing shaped after another language.
 - Parametrised tests: coverage, roles, refused moves, locks and record pages are each one test with a table of cases.
 - Prior art first: the cycle follows Frappe's submittable Library Membership; where bttr's no-overlap rule is looser than the tutorial's before_submit, the plan says so and builds nothing extra, and Frappe's link check on cancel is left out.
+
+## How it went
+
+| Step | Attempt | Result |
+|------|---------|--------|
+| dialogue_analyst | 1 | passed |
+| dialogue_planner | 1 | passed |
+| dialogue_architect | 1 | passed |
+| dialogue_check | 1 | passed |
+| merge_questions | 1 | passed |
+| dialogue_analyst | 2 | passed |
+| dialogue_planner | 2 | passed |
+| dialogue_architect | 2 | passed |
+| dialogue_check | 2 | passed |
+| baseline | 1 | passed |
+| write_tests | 1 | passed |
+| red | 1 | passed |
+| build | 1 | passed |
+| test | 1 | passed |
+| architecture_review | 1 | passed |
+| document | 1 | passed |
+| converge | 1 | passed |
+| retro | 1 | passed |
+| finish | 1 | passed |
+
+**Outcome: accepted.** the tests pass and the review found the result matches the request, the plan and the ideals
+
+## The review: accept
+
+- Every builder item in the plan is in the diff as written: the submittable key, the reworded declaration comment, the rules.py count with documents.COUNTED_FILTER and the new refusal words, both fixture memberships loaded submitted, and the README section with all six points.
+- All nine planned tests in tests/test_documents.py are present and assert what the plan says, using the measured words from Q344 to Q349; the planned edits to test_rules.py, test_fields.py, test_numbers.py and test_pages.py are all made, and test_migrations.py is unchanged.
+- The CHANGELOG entry carries all four planned points, and both backlog entries the plan names are closed, naming run L7.
+- Decide at merge whether bttr_library/migrations/README.md should stay; the plan's wording would have deleted it, but it documents the regeneration ruling and is not a migration.
+- No test covers cancelling a membership that already covers open loans; that was left out of this run on purpose and is on the backlog.
+
+## Sprint review
+
+For the operator at merge: what to take into the next request.
+
+### Unbuilt
+
+- none
+
+### Requirement changes proposed
+
+- none
+
+### Ideals reported broken
+
+- none
+
+### Implementation details
+
+- bttr_library/migrations/last-generated.yaml is not byte for byte Q342's copy: it carries the reworded membership comment that the plan asked for in declaration.yaml, so it matches the declaration; tests/test_migrations.py passes.
+- bttr_library/migrations/README.md, a note about the regeneration ruling that Q342's output does not include, was kept, although the plan's literal wording says such files are listed for deletion; it is not a migration and the design tool ignores it.
+- The architect's planned new backlog entry 'Tidies (L7): Springfield's demo has no draft, cancelled or amended membership' was not written (the architect's own note had recommended dropping it).
+- The 'membership cancel not checked against its loans' backlog entry went in as a rewording of the existing tidy line, not as a new entry under an L7 heading.
+- Two plan-check notes the plan did not take were followed anyway: README.md's loans bullet now says 'a submitted membership', and test_numbers.py's stale comment was replaced.
+- In test_a_submitted_membership_is_locked, the JSON DELETE case checks status, kind and message but not fields; Q349 measured no fields for it.
+- The architect added two extra Tidies suggestions (shared fixture_membership/read helpers, a named refusal prefix) and extended the add_row suggestion; these are additions, not departures.
+
+### Architect's warnings
+
+- none
+
+### Architect's suggestions
+
+- Move `fixture_membership` and `read` from tests/test_fields.py to tests/conftest.py beside `anns_memberships`, and have tests/test_documents.py (`ann_2026`, `test_the_fixtures_memberships_load_submitted`) call them instead of spelling the row address itself (ideal: impeccably organized).
+- Name bttr's refusal prefix `"public.membership: "` once in tests/test_documents.py (a `refused(words, row)` helper) instead of building it in three tests, so a change in how bttr_erp words a database refusal is one edit (priority 5, coupling).
+- Have the planned `add_row` helper in tests/conftest.py read the new key from the answer's `state.key`, as run L7's `draft_membership` does, and use it for the three new copies of that pattern in tests/conftest.py and tests/test_documents.py.
+
+## What changed
+
+Run L7 makes memberships submittable, as Library Membership is in Frappe's tutorial. A new membership is a draft and covers no loan. Submit makes it count and locks it, so an edit or delete of a submitted membership is refused. An admin cancels a submitted membership, and a cancelled one covers no loan. An admin's Amend makes a draft copy numbered LMS-00001-1, linked to its original. A loan's first day must fall inside a submitted membership of its patron. Springfield's two memberships load submitted, so the demo's loans stand. Loans are not made submittable, and a membership's cancel is not checked against its loans. The change is migration 0002-membership, with document_status and amended_from columns and a membership_document trigger. The migrations are regenerated from scratch, so a demo database made before this run must be dropped, recreated and migrated, as README.md says. rules.py does not read Paid yet. The factory measured 162 tests passing with 327 lines added against a budget of 300, 26 lines removed or rewritten, no test file deleted, and coverage from 90.9% to 91.2%. The generated migration's SQL lines run past 120 characters and are left as generated.
+
+## Smells
+
+Measured by the factory and reported, never a reason a step went back: tidy them at merge or in a later tidy.
+
+- write_tests (attempt 1), tests_within_budget: the tests added 327 lines; this codebase's budget for one run is 300, so they may not be proportionate
+- build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0002-membership.up.sql:19 (171), bttr_library/migrations/0002-membership.up.sql:25 (152), bttr_library/migrations/0002-membership.up.sql:29 (1461)
+
+## What the factory measured
+
+- The tests after the build, as the factory ran them (test, attempt 1): passed. The test command's last line: `162 passed, 2 warnings in 76.68s (0:01:16)`
+- Lines of tests this run added: 327; the codebase's budget for one run: 300, so over it.
+- Lines of tests this run removed or rewrote: 26; test files deleted: none. A test cut removes lines: none were cut only if this is 0.
+- Smells found: write_tests (attempt 1), tests_within_budget: the tests added 327 lines; this codebase's budget for one run is 300, so they may not be proportionate; build (attempt 1), lines_within_length: these added lines are longer than this codebase's 120, counting indentation: bttr_library/migrations/0002-membership.up.sql:19 (171), bttr_library/migrations/0002-membership.up.sql:25 (152), bttr_library/migrations/0002-membership.up.sql:29 (1461)
+- Coverage: 90.9% before, 91.2% after (+0.3).
+
+## Coverage
+
+Coverage: 90.9% before, 91.2% after (+0.3).
+
+## The tests before and after the build
+
+### Before the build
+
+```text
+FFFFFFFFFFFFFFFFFFFFFFFFFFF............................................F [ 83%]
+.......FFFF..F                                                           [100%]
+=================================== FAILURES ===================================
+______________ test_the_fixtures_memberships_load_submitted[ann] _______________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f367e0050>, tenant=UUID('8db7ebd3-1dcc-4f46-9321-d45...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('df6e4adc-7a5b-41de-a624-2f00cc19d676'))), skipped=()))
+patron = 'ann', name = 'ann-2026'
+
+    @pytest.mark.parametrize(("patron", "name"), [("ann", "ann-2026"), ("bob", "bob-2026")], ids=["ann", "bob"])
+    def test_the_fixtures_memberships_load_submitted(librarian, patron, name):
+        keys = librarian.loaded.keys
+        row = read(librarian.person.app, f"/tenant/{librarian.tenant}/patron/{keys[patron]}/membership/{keys[name]}")
+>       assert {column: row.get(column) for column in ("document_status", "amended_from")} == {
+            "document_status": "submitted",
+            "amended_from": None,
+        }
+E       AssertionError: assert {'document_st...d_from': None} == {'document_st...d_from': None}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'document_status': None} != {'document_status': 'submitted'}
+E         Use -v to get more diff
+
+tests/test_documents.py:81: AssertionError
+______________ test_the_fixtures_memberships_load_submitted[bob] _______________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f361ce490>, tenant=UUID('9ddf74ec-07d8-4d7b-825e-ab0...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('7c39831f-2fc8-4b5f-a73a-eece377fbead'))), skipped=()))
+patron = 'bob', name = 'bob-2026'
+
+    @pytest.mark.parametrize(("patron", "name"), [("ann", "ann-2026"), ("bob", "bob-2026")], ids=["ann", "bob"])
+    def test_the_fixtures_memberships_load_submitted(librarian, patron, name):
+        keys = librarian.loaded.keys
+        row = read(librarian.person.app, f"/tenant/{librarian.tenant}/patron/{keys[patron]}/membership/{keys[name]}")
+>       assert {column: row.get(column) for column in ("document_status", "amended_from")} == {
+            "document_status": "submitted",
+            "amended_from": None,
+        }
+E       AssertionError: assert {'document_st...d_from': None} == {'document_st...d_from': None}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'document_status': None} != {'document_status': 'submitted'}
+E         Use -v to get more diff
+
+tests/test_documents.py:81: AssertionError
+_______________________ test_a_new_membership_is_a_draft _______________________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f35d22fd0>, tenant=UUID('beb472f7-c900-4114-b097-30d...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('d547a1df-56ff-4272-bede-4ab10b637e52'))), skipped=()))
+
+    def test_a_new_membership_is_a_draft(librarian):
+>       assert status_of(librarian.person.app, draft_membership(librarian)) == "draft"
+E       assert None == 'draft'
+E        +  where None = status_of(<webtest.app.TestApp object at 0x766f35d22fd0>, '/tenant/beb472f7-c900-4114-b097-30d207a7e43e/patron/4186a7bb-13f1-440f-8f0a-0f64b205421a/membership/a9803ebd-fd9e-41ab-8ca0-8e31f2633b39')
+E        +    where <webtest.app.TestApp object at 0x766f35d22fd0> = SignedIn(app=<webtest.app.TestApp object at 0x766f35d22fd0>, tenant=UUID('beb472f7-c900-4114-b097-30d207a7e43e'), user=UUID('e070d0f7-bb28-4cde-8dc3-47fdb39cdc21'), email='7313e0c44817@example.org', password="a password for an app's tests").app
+E        +      where SignedIn(app=<webtest.app.TestApp object at 0x766f35d22fd0>, tenant=UUID('beb472f7-c900-4114-b097-30d207a7e43e'), user=UUID('e070d0f7-bb28-4cde-8dc3-47fdb39cdc21'), email='7313e0c44817@example.org', password="a password for an app's tests") = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f35d22fd0>, tenant=UUID('beb472f7-c900-4114-b097-30d...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('d547a1df-56ff-4272-bede-4ab10b637e52'))), skipped=())).person
+E        +    and   '/tenant/beb472f7-c900-4114-b097-30d207a7e43e/patron/4186a7bb-13f1-440f-8f0a-0f64b205421a/membership/a9803ebd-fd9e-41ab-8ca0-8e31f2633b39' = draft_membership(Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f35d22fd0>, tenant=UUID('beb472f7-c900-4114-b097-30d...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('d547a1df-56ff-4272-bede-4ab10b637e52'))), skipped=())))
+
+tests/test_documents.py:88: AssertionError
+____________ test_only_a_submitted_membership_covers_a_loan[draft] _____________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f357cf6f0>, tenant=UUID('7b7f6910-725d-4c99-8439-099...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('d72fea30-900e-476d-b11a-0da81dbe44f5'))), skipped=()))
+moves = []
+refusal = {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    @pytest.mark.parametrize(
+        ("moves", "refusal"),
+        [
+            ([], OUTSIDE),
+            (["submit"], None),
+            (["submit", "cancel"], OUTSIDE),
+            (["submit", "cancel", "amend"], OUTSIDE),  # the copy is a draft, the original cancelled
+            (["submit", "cancel", "amend", "submit"], None),  # the copy takes its original's dates
+        ],
+        ids=["draft", "submitted", "cancelled", "amended", "the-amended-copy-submitted"],
+    )
+    def test_only_a_submitted_membership_covers_a_loan(librarian, moves, refusal):
+        app, t = librarian.person.app, librarian.tenant
+        cy = save(app, f"/tenant/{t}/patron", {"given_name": "Cy", "family_name": "Lee"})
+        (cy_key,) = cy.json["state"]["key"].values()
+        memberships = f"/tenant/{t}/patron/{cy_key}/membership"
+        made = save(app, memberships, {"valid": "[2026-01-01,2027-01-01)"})
+        assert made.status_int == 201, made.text
+        (membership,) = made.json["state"]["key"].values()
+        apply_moves(app, f"{memberships}/{membership}", moves)
+    
+        answer = lend(app, loans_of(t, librarian.loaded, "hobbit", "hobbit-3"), cy_key, "[2026-11-25,2026-11-28)")
+    
+        if refusal is None:
+            assert answer.status_int == 201, answer.text
+        else:
+>           assert_refused(answer, refusal)
+
+tests/test_documents.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <201 Created applicat
+… 927 lines left out …
+8f8cf5fb2cad'))), skipped=()))
+step = ('ann', 'hobbit-3', '[2025-12-31,2026-01-03)', {'/values/valid': 'starts on a day no submitted membership of this patron covers'})
+
+    @pytest.mark.parametrize("step", list(MEMBERSHIP.values()), ids=list(MEMBERSHIP))
+    def test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers(librarian, step):
+>       run(librarian, [step])
+
+tests/test_rules.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_rules.py:76: in run
+    made.append((copy, lend_step(app, copy_loans(librarian, copy), keys[patron], valid, expected), valid))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_rules.py:46: in lend_step
+    assert_refused(answer, expected)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...s"}}'/191>
+fields = {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/val...atron covers'} == {'/values/val...atron covers'}
+E         
+E         Differing items:
+E         {'/values/valid': 'starts on a day no membership of this patron covers'} != {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+E         Use -v to get more diff
+
+tests/conftest.py:126: AssertionError
+_ test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers[the-day-after] _
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f35add250>, tenant=UUID('bf53c281-e00b-4bf2-84c0-8eb...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('12116b72-42a2-4017-8f60-25bace19d5dd'))), skipped=()))
+step = ('ann', 'hobbit-3', '[2028-01-01,2028-01-04)', {'/values/valid': 'starts on a day no submitted membership of this patron covers'})
+
+    @pytest.mark.parametrize("step", list(MEMBERSHIP.values()), ids=list(MEMBERSHIP))
+    def test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers(librarian, step):
+>       run(librarian, [step])
+
+tests/test_rules.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_rules.py:76: in run
+    made.append((copy, lend_step(app, copy_loans(librarian, copy), keys[patron], valid, expected), valid))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_rules.py:46: in lend_step
+    assert_refused(answer, expected)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...s"}}'/191>
+fields = {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/val...atron covers'} == {'/values/val...atron covers'}
+E         
+E         Differing items:
+E         {'/values/valid': 'starts on a day no membership of this patron covers'} != {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+E         Use -v to get more diff
+
+tests/conftest.py:126: AssertionError
+_ test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers[another-patrons-membership-does-not-count] _
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f35a8e5d0>, tenant=UUID('1eb3de11-bcb5-40b3-a629-630...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('3a7df895-7677-49bc-952d-f8c354fc2a89'))), skipped=()))
+step = ('bob', 'hobbit-3', '[2026-10-15,2026-10-18)', {'/values/valid': 'starts on a day no submitted membership of this patron covers'})
+
+    @pytest.mark.parametrize("step", list(MEMBERSHIP.values()), ids=list(MEMBERSHIP))
+    def test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers(librarian, step):
+>       run(librarian, [step])
+
+tests/test_rules.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_rules.py:76: in run
+    made.append((copy, lend_step(app, copy_loans(librarian, copy), keys[patron], valid, expected), valid))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_rules.py:46: in lend_step
+    assert_refused(answer, expected)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...s"}}'/191>
+fields = {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/val...atron covers'} == {'/values/val...atron covers'}
+E         
+E         Differing items:
+E         {'/values/valid': 'starts on a day no membership of this patron covers'} != {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+E         Use -v to get more diff
+
+tests/conftest.py:126: AssertionError
+______________ test_a_patron_with_no_membership_is_refused_a_loan ______________
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f33b79150>, tenant=UUID('ca70836e-6b27-4702-8de5-ffa...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('be0381f6-26ec-45e3-a036-071943864607'))), skipped=()))
+
+    def test_a_patron_with_no_membership_is_refused_a_loan(librarian):
+        app = librarian.person.app
+        cy = create(app, f"/tenant/{librarian.tenant}/patron", {"given_name": "Cy", "family_name": "Lee"})
+>       lend_step(app, copy_loans(librarian, "hobbit-3"), cy, "[2026-11-25,2026-11-28)", OUTSIDE)
+
+tests/test_rules.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_rules.py:46: in lend_step
+    assert_refused(answer, expected)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...s"}}'/191>
+fields = {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/val...atron covers'} == {'/values/val...atron covers'}
+E         
+E         Differing items:
+E         {'/values/valid': 'starts on a day no membership of this patron covers'} != {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+E         Use -v to get more diff
+
+tests/conftest.py:126: AssertionError
+_ test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields _
+
+librarian = Librarian(person=SignedIn(app=<webtest.app.TestApp object at 0x766f36528bd0>, tenant=UUID('f497144a-5adb-4d63-ae4f-e7c...)), LoadedRow(table='loan', local_name='bob-hobbit-2', key=UUID('2a7f17aa-7a5f-4a0e-af28-e9564be8a765'))), skipped=()))
+
+    def test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields(librarian):
+>       run(librarian, [BOB_SECOND, ("bob", "pippi-1", "[2026-10-15,)", {**OVER, **OUTSIDE})])
+
+tests/test_rules.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_rules.py:76: in run
+    made.append((copy, lend_step(app, copy_loans(librarian, copy), keys[patron], valid, expected), valid))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_rules.py:46: in lend_step
+    assert_refused(answer, expected)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = <400 Bad Request application/json body=b'{"kind":...s"}}'/322>
+fields = {'/values/patron_uid': 'has 2 open loans; this library lends at most 2', '/values/valid': 'starts on a day no submitted membership of this patron covers'}
+
+    def assert_refused(answer, fields):
+        assert answer.status_int == 400, answer.text
+        assert answer.json["kind"] == "validation"
+>       assert answer.json["fields"] == fields
+E       AssertionError: assert {'/values/pat...atron covers'} == {'/values/pat...atron covers'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'/values/valid': 'starts on a day no membership of this patron covers'} != {'/values/valid': 'starts on a day no submitted membership of this patron covers'}
+E         Use -v to get more diff
+
+tests/conftest.py:126: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/150/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/150/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_documents.py::test_the_fixtures_memberships_load_submitted[ann]
+FAILED tests/test_documents.py::test_the_fixtures_memberships_load_submitted[bob]
+FAILED tests/test_documents.py::test_a_new_membership_is_a_draft - assert Non...
+FAILED tests/test_documents.py::test_only_a_submitted_membership_covers_a_loan[draft]
+FAILED tests/test_documents.py::test_only_a_submitted_membership_covers_a_loan[submitted]
+FAILED tests/test_documents.py::test_only_a_submitted_membership_covers_a_loan[cancelled]
+FAILED tests/test_documents.py::test_only_a_submitted_membership_covers_a_loan[amended]
+FAILED tests/test_documents.py::test_only_a_submitted_membership_covers_a_loan[the-amended-copy-submitted]
+FAILED tests/test_documents.py::test_who_may_make_each_move[member-draft-submit-200-submitted]
+FAILED tests/test_documents.py::test_who_may_make_each_move[member-submitted-cancel-403-submitted]
+FAILED tests/test_documents.py::test_who_may_make_each_move[member-cancelled-amend-403-cancelled]
+FAILED tests/test_documents.py::test_who_may_make_each_move[read-only-draft-submit-403-draft]
+FAILED tests/test_documents.py::test_who_may_make_each_move[admin-draft-submit-200-submitted]
+FAILED tests/test_documents.py::test_who_may_make_each_move[admin-submitted-cancel-200-cancelled]
+FAILED tests/test_documents.py::test_who_may_make_each_move[admin-cancelled-amend-200-cancelled]
+FAILED tests/test_documents.py::test_a_move_its_state_does_not_allow_is_refused[cancel-a-draft]
+FAILED tests/test_documents.py::test_a_move_its_state_does_not_allow_is_refused[submit-a-submitted]
+FAILED tests/test_documents.py::test_a_move_its_state_does_not_allow_is_refused[amend-a-submitted]
+FAILED tests/test_documents.py::test_a_move_its_state_does_not_allow_is_refused[amend-twice]
+FAILED tests/test_documents.py::test_a_submitted_membership_is_locked[edit]
+FAILED tests/test_documents.py::test_a_submitted_membership_is_locked[delete]
+FAILED tests/test_documents.py::test_a_submitted_membership_is_locked[remove-on-the-page]
+FAILED tests/test_documents.py::test_an_amended_copy_takes_the_number_with_a_suffix
+FAILED tests/test_documents.py::test_a_draft_may_overlap_but_its_submit_is_refused
+FAILED tests/test_documents.py::test_the_record_page_offers_the_moves[admin-on-ann-2026]
+FAILED tests/test_documents.py::test_the_record_page_offers_the_moves[member-on-ann-2026]
+FAILED tests/test_documents.py::test_the_record_page_offers_the_moves[admin-on-a-draft]
+FAILED tests/test_rules.py::test_a_tenant_with_no_settings_row_lends_for_the_declared_14_days
+FAILED tests/test_rules.py::test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers[the-day-before]
+FAILED tests/test_rules.py::test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers[the-day-after]
+FAILED tests/test_rules.py::test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers[another-patrons-membership-does-not-count]
+FAILED tests/test_rules.py::test_a_patron_with_no_membership_is_refused_a_loan
+FAILED tests/test_rules.py::test_a_loan_over_the_limit_and_outside_a_membership_is_refused_at_both_fields
+33 failed, 53 passed, 2 warnings in 32.20s
+```
+
+### After the build
+
+```text
+........................................................................ [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/pyramid/asset.py:2
+  /home/twillis/.tomfactory/workspaces/150/.venv/lib/python3.13/site-packages/pyramid/asset.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148
+  /home/twillis/.tomfactory/workspaces/150/.venv/lib/python3.13/site-packages/pkg_resources/__init__.py:3148: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('paste')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.14-final-0 _______________
+
+Coverage JSON written to file coverage.json
+162 passed, 2 warnings in 76.68s (0:01:16)
+```
+
+## Time and cost
+
+| Step | Attempt | Model | Outcome | Minutes | Cost |
+|------|---------|-------|---------|---------|------|
+| dialogue_analyst | 1 | standard | passed | 1.2 | $0.55 |
+| dialogue_planner | 1 | standard | passed | 3.2 | $1.28 |
+| dialogue_architect | 1 | standard | passed | 1.4 | $0.74 |
+| dialogue_check | 1 | standard | passed | 2.1 | $0.98 |
+| merge_questions | 1 | middle | passed | 0.2 | $0.03 |
+| dialogue_analyst | 2 | standard | passed | 0.2 | $0.35 |
+| dialogue_planner | 2 | standard | passed | 1.5 | $0.76 |
+| dialogue_architect | 2 | standard | passed | 0.4 | $0.49 |
+| dialogue_check | 2 | standard | passed | 1.1 | $0.78 |
+| baseline | 1 | - | passed | 1.1 | $0.00 |
+| write_tests | 1 | standard | passed | 4.3 | $1.46 |
+| red | 1 | - | passed | 0.6 | $0.00 |
+| build | 1 | standard | passed | 2.1 | $1.27 |
+| test | 1 | - | passed | 1.3 | $0.00 |
+| architecture_review | 1 | standard | passed | 1.3 | $0.71 |
+| document | 1 | light | passed | 0.2 | $0.01 |
+| converge | 1 | standard | passed | 0.9 | $0.69 |
+| retro | 1 | light | passed | 1.2 | $0.02 |
+| finish | 1 | - | passed | 0.0 | $0.00 |
+
+Total: 24.1 minutes of steps, $10.12.
+Waiting for the operator, and between steps: 14.1 minutes.
+The dialogue's speakers: $5.94 in all, the sum of their rows above.
+
+## Commits on the run's branch
+
+- `b9d68a1 Plan: Run L7: submittable memberships`
+- `88f0824 Tests: The tests check that memberships are documents: the fixture's…`
+- `56716b6 Build: Made membership submittable: added `submittable: true` to the…`
+- `7314aa1 Backlog: A clean change: memberships become submittable through one…`
+- `b40a7b3 Docs: Run L7 makes memberships submittable, as Library Membership is…`
+- `f536ca4 Retro: Run L7 delivered submittable memberships with 162 passing tests…`
