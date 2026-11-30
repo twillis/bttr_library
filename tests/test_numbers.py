@@ -6,7 +6,19 @@ no year, gaps allowed). Springfield's fixture numbers Ann's ann-2026 first and B
 import pytest
 from bttr_erp.repo.refusal import Refusal
 
-from conftest import HTML, JSON, anns_memberships, assert_refused, form_holding, list_keys, save, version_of
+from conftest import (
+    ANNS_FREE_DAYS,
+    ANNS_FREE_SPAN,
+    HTML,
+    JSON,
+    anns_memberships,
+    assert_refused,
+    draft_membership,
+    form_holding,
+    list_keys,
+    save,
+    version_of,
+)
 
 SERVER_MANAGED = "is server-managed, so it is not sent"  # the measured words (Q337)
 
@@ -14,10 +26,6 @@ SERVER_MANAGED = "is server-managed, so it is not sent"  # the measured words (Q
 def numbers(app, path) -> set[str]:
     """The number of each row in the JSON list at path."""
     return {row.get("number") for row in app.get(path, headers=JSON, status=200).json["$items"]}
-
-
-def ann_2026(librarian):
-    return f"{anns_memberships(librarian.tenant, librarian.loaded)}/{librarian.loaded.keys['ann-2026']}"
 
 
 @pytest.mark.parametrize(
@@ -32,14 +40,13 @@ def test_the_fixture_numbers_its_memberships_in_file_order(librarian, patron, na
 
 
 def make_over_json(app, path):
-    answer = save(app, path, {"valid": "[2028-01-01,2029-01-01)"})  # after Ann's [2026-01-01,2028-01-01)
+    answer = save(app, path, {"valid": ANNS_FREE_SPAN})
     assert answer.status_int == 201, answer.text
 
 
 def make_on_the_page(app, path):
     form = form_holding(app.get(f"{path}/@@form", headers=HTML, status=200), "paid")
-    form["$from.valid"] = "2028-01-01"
-    form["$to.valid"] = "2028-12-31"
+    form["$from.valid"], form["$to.valid"] = ANNS_FREE_DAYS
     form["paid"] = "no"
     form.submit(headers=HTML, status=303)
 
@@ -57,9 +64,9 @@ def test_a_new_membership_gets_the_next_number(librarian, make):
 @pytest.mark.parametrize("medium", ["html", "json"])
 @pytest.mark.parametrize("which", ["edit", "create"])
 def test_the_form_has_no_number(librarian, which, medium):
-    # The html cases hold today too (membership has no number column yet): they guard that the build adds no input.
+    # the edit is of a draft: the fixture's memberships load submitted, so locked
     app = librarian.person.app
-    row = ann_2026(librarian) if which == "edit" else anns_memberships(librarian.tenant, librarian.loaded)
+    row = draft_membership(librarian) if which == "edit" else anns_memberships(librarian.tenant, librarian.loaded)
     form = f"{row}/@@form"
 
     if medium == "html":
@@ -79,14 +86,14 @@ def test_a_membership_is_found_by_its_number(librarian, key):
 def send_in_a_create(librarian):
     app, path = librarian.person.app, anns_memberships(librarian.tenant, librarian.loaded)
 
-    answer = save(app, path, {"valid": "[2028-01-01,2029-01-01)", "number": "LMS-99999"})
+    answer = save(app, path, {"valid": ANNS_FREE_SPAN, "number": "LMS-99999"})
 
     assert_refused(answer, {"/values/number": SERVER_MANAGED})
     assert numbers(app, path) == {"LMS-00001"}
 
 
 def send_in_an_edit(librarian):
-    app, row = librarian.person.app, ann_2026(librarian)
+    app, row = librarian.person.app, draft_membership(librarian)  # a draft, numbered LMS-00003
     form = f"{row}/@@form"
 
     answer = app.put_json(
@@ -98,7 +105,7 @@ def send_in_an_edit(librarian):
     assert answer.status_int == 400, answer.text
     assert answer.json["kind"] == "validation"
     assert "/values/number" in answer.json["fields"]
-    assert app.get(row, headers=JSON, status=200).json.get("number") == "LMS-00001"
+    assert app.get(row, headers=JSON, status=200).json.get("number") == "LMS-00003"
 
 
 @pytest.mark.parametrize("send", [send_in_a_create, send_in_an_edit], ids=["create", "edit"])

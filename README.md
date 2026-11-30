@@ -43,8 +43,21 @@ keeps three rules on every save (bttr_erp `docs/guide/rules.md`):
 
 - A new loan is due its first day plus the loan period, unless a due date is given.
 - A patron's open loans (those with a blank To, overdue or not) stay within the loan limit; returned loans take no place.
-- A loan's first day falls inside a membership of its patron, which covers its first and its last day. A loan with no
-  first day is refused.
+- A loan's first day falls inside a submitted membership of its patron, which covers its first and its last day. A
+  loan with no first day is refused.
+
+## Memberships: draft, submit, cancel, amend
+
+A membership is a document, as Library Membership is in Frappe's tutorial (bttr_erp
+`docs/guide/declaring-a-table.md`, section 8):
+
+- A new membership is a draft, and covers no loan.
+- Submit, on its page, makes it count and locks it. A member or an admin may submit.
+- Only an admin cancels a submitted membership. A cancelled membership is kept, and covers no loan.
+- An admin's Amend, on a cancelled membership, makes a new draft copy, `LMS-00001-1`, linked to its original, to
+  correct and submit.
+- A draft is edited, and removed with Recorded in error, as before.
+- A cancel does not check the membership's loans: bttr_erp has no link check yet.
 
 ## Public catalogue
 
@@ -67,6 +80,8 @@ Patrons read the published books without signing in, as the portal pages of Frap
   refuses a database made before this run.
 - Do not follow that refusal's advice to restore the file and add a change file: the designer refuses a series added
   to an existing table (bttr_erp `docs/guide/declaring-a-table.md`, section 7). Recreate the database instead.
+- Run L7 regenerated the migrations again, since a membership became submittable. Recreate the database in the same
+  steps.
 - Copy the `bttr.rules` and `bttr.public` lines from `app.ini.example` into `app.ini` if they are missing. Without
   `bttr.rules` the app has no rules, and nothing reports it (rules.md section 8).
 - Stop `pserve`, since `dropdb` fails while it holds a connection. Then run `dropdb bttr_library`, run steps 2 and 4
@@ -79,7 +94,7 @@ Patrons read the published books without signing in, as the portal pages of Frap
   - copies, holds and book_author (a book's authors) are under a book: `/tenant/<t>/book/<b>/copy`, and so on;
   - loans are under a copy, `/tenant/<t>/book/<b>/copy/<c>/loan`, with From and an inclusive To; a loan still out has
     a blank To, and a loan that overlaps another of the same copy is refused; each loan also has a due date, its first
-    day plus the loan period, and needs a membership of its patron covering its first day;
+    day plus the loan period, and needs a submitted membership of its patron covering its first day;
   - genres are at `/ref/genre?tenant=<t>`.
 - **What each table holds** (the fields of Frappe's Library Management tutorial):
   - A book has a publisher and a Markdown description, shown formatted on its page.
@@ -92,6 +107,7 @@ Patrons read the published books without signing in, as the portal pages of Frap
     gives it when the membership is saved, and the form has no box for it. A save, or a fixture row, that sends a
     number is refused. Numbers may skip one, since a failed save can use one up (the 2026-11-29 ruling allows gaps).
     Find a membership with `?number__~=LMS-00002` on `/tenant/<t>/membership`.
+  - Springfield's demo memberships load submitted, so the demo's loans stand.
 - **How loans and holds are named:** by who and what. A loan is named by its copy and patron, a hold by its book and
   patron, and a copy by its book and barcode. A part through a reference shows that row's whole label, chained. A
   loan's label has no dates; its From and To are shown beside it. The examples are in the comment above `loan` in

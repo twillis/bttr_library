@@ -1,6 +1,7 @@
 """The library's lending rules, applied on every save (bttr_erp docs/guide/rules.md)."""
 import datetime
 
+from bttr_erp import documents
 from bttr_erp.rules import Rules, TableRules
 
 
@@ -43,8 +44,10 @@ def open_loans_of(gateway, patron, other_than) -> int:
 
 
 def memberships_covering(gateway, patron, day: datetime.date) -> int:
-    """How many memberships of the patron cover the day."""
-    return gateway.count("membership", {"patron_uid": str(patron), "valid__@": day.isoformat()})
+    """How many submitted memberships of the patron cover the day; a draft or a cancelled membership covers none
+    (bttr_erp rules.md section 3)."""
+    query = {"patron_uid": str(patron), "valid__@": day.isoformat(), **documents.COUNTED_FILTER}
+    return gateway.count("membership", query)
 
 
 class LoanRules(TableRules):
@@ -78,7 +81,7 @@ class LoanRules(TableRules):
         if start is None:
             return {"valid": "needs a first day"}
         if memberships_covering(saved.gateway, saved.row["patron_uid"], start) == 0:
-            return {"valid": "starts on a day no membership of this patron covers"}
+            return {"valid": "starts on a day no submitted membership of this patron covers"}
         return {}
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import HTML, JSON, declared_tables, form_holding, list_keys, loans_of
+from conftest import ANNS_FREE_SPAN, HTML, JSON, declared_tables, form_holding, list_keys, loans_of
 
 
 def under_hobbit(table):
@@ -20,7 +20,7 @@ CASES = [
     (
         "membership",
         lambda t, loaded: f"/tenant/{t}/patron/{loaded.keys['ann']}/membership",
-        {"valid": "[2028-01-01,2029-01-01)"},  # after Ann's fixture membership, so the two do not overlap
+        {"valid": ANNS_FREE_SPAN},  # after Ann's fixture membership, so the two do not overlap
     ),
     (
         "loan",

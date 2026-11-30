@@ -1,21 +1,20 @@
 """The library's lending rules on every save (bttr_erp docs/guide/rules.md).
 
 A new loan is due its first day plus the loan period, a patron's open loans stay within the limit,
-and a membership of the patron covers the loan's first day.
+and a submitted membership of the patron covers the loan's first day.
 
 Springfield's fixture sets a loan period of 21 days and a limit of 2. Bob has one open loan, on hobbit-2;
-Ann's one loan is closed. Ann's membership is [2026-01-01,2028-01-01), Bob's [2026-11-01,2027-11-01).
-hobbit-3 and pippi-1 are free.
+Ann's one loan is closed. Ann's membership is [2026-01-01,2028-01-01), Bob's [2026-11-01,2027-11-01); the fixture
+loads both submitted. hobbit-3 and pippi-1 are free.
 """
 
 from unittest.mock import ANY
 
 import pytest
 
-from conftest import JSON, assert_refused, lend, list_keys, loans_of, version_of
+from conftest import JSON, OUTSIDE, assert_refused, lend, list_keys, loans_of, move, version_of
 
 OVER = {"/values/patron_uid": "has 2 open loans; this library lends at most 2"}
-OUTSIDE = {"/values/valid": "starts on a day no membership of this patron covers"}
 EDIT = "edit"  # a step (EDIT, the index of an earlier step's loan, the valid sent, the refusal)
 
 BOB_SECOND = ("bob", "hobbit-3", "[2026-11-25,)", "2026-12-16")  # Bob's second open loan, within the limit
@@ -109,7 +108,10 @@ def test_a_tenant_with_no_settings_row_lends_for_the_declared_14_days(signed_in)
     book = create(app, f"{tenant}/book", {"title": "Emma"})
     copy = create(app, f"{tenant}/book/{book}/copy", {"barcode": "0001"})
     patron = create(app, f"{tenant}/patron", {"given_name": "Di", "family_name": "Ng"})
-    create(app, f"{tenant}/patron/{patron}/membership", {"valid": "[2026-01-01,2027-01-01)"})
+    memberships = f"{tenant}/patron/{patron}/membership"
+    membership = create(app, memberships, {"valid": "[2026-01-01,2027-01-01)"})
+    submitted = move(app, f"{memberships}/{membership}", "submit")
+    assert submitted.status_int == 200, submitted.text
 
     lend_step(app, f"{tenant}/book/{book}/copy/{copy}/loan", patron, "[2026-11-25,)", "2026-12-09")
 
@@ -137,13 +139,13 @@ MEMBERSHIP = {  # closed three-day loans on hobbit-3, so the limit plays no part
     "its-last-day": ("ann", "hobbit-3", "[2027-12-31,2028-01-03)", "2028-01-21"),
     "the-day-before": ("ann", "hobbit-3", "[2025-12-31,2026-01-03)", OUTSIDE),
     "the-day-after": ("ann", "hobbit-3", "[2028-01-01,2028-01-04)", OUTSIDE),
-    # Ann's membership covers 2026-10-15; Bob's, from 2026-11-01, does not
+    # Ann's submitted membership covers 2026-10-15; Bob's, from 2026-11-01, does not
     "another-patrons-membership-does-not-count": ("bob", "hobbit-3", "[2026-10-15,2026-10-18)", OUTSIDE),
 }
 
 
 @pytest.mark.parametrize("step", list(MEMBERSHIP.values()), ids=list(MEMBERSHIP))
-def test_a_loan_starts_on_a_day_a_membership_of_its_patron_covers(librarian, step):
+def test_a_loan_starts_on_a_day_a_submitted_membership_of_its_patron_covers(librarian, step):
     run(librarian, [step])
 
 
