@@ -48,3 +48,16 @@
   `tests/test_numbers.py` (new) and `tests/test_labels.py`; 135 tests pass, 188 lines added, 28 lines removed or
   rewritten, no test file deleted, coverage 90.9% before and after. The generated migrations' SQL lines run past 120
   characters, as the designer writes them; they are left as generated.
+- Run L7 (20261130-002857-run-l7-submittable-memberships-a-librari): memberships are submittable, as Library Membership
+  is in Frappe's tutorial. A new membership is a draft and covers no loan; Submit makes it count and locks it (a locked
+  one refuses an edit and a delete); an admin cancels a submitted membership, and a cancelled one covers no loan; an
+  admin's Amend makes a draft copy numbered `LMS-00001-1`, linked to its original. A loan's first day must fall inside a
+  submitted membership of its patron (`bttr_library/rules.py` counts submitted memberships only). Springfield's two
+  memberships load submitted, so the demo's loans stand. Only memberships change: loans are not submittable, and a
+  membership's cancel is not checked against its loans. The change is `0002-membership`,
+  regenerated with `document_status` and `amended_from` columns and a `membership_document` trigger, and the migrations
+  are regenerated from scratch, so a demo database made before this run must be dropped, recreated and migrated, as
+  README.md says. `rules.py` does not read Paid yet. Tests: `tests/test_documents.py` (new), plus edits to four files
+  that use a draft or the shared free span; 162 tests pass, 327 lines added (the run's budget is 300), 26 lines removed
+  or rewritten, no test file deleted, coverage 90.9% to 91.2%. The generated migration's SQL lines run past 120
+  characters, as the designer writes them; they are left as generated.
