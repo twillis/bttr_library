@@ -82,8 +82,9 @@ Patrons read the published books without signing in, as the portal pages of Frap
   to an existing table (bttr_erp `docs/guide/declaring-a-table.md`, section 7). Recreate the database instead.
 - Run L7 regenerated the migrations again, since a membership became submittable. Recreate the database in the same
   steps.
-- Copy the `bttr.rules` and `bttr.public` lines from `app.ini.example` into `app.ini` if they are missing. Without
-  `bttr.rules` the app has no rules, and nothing reports it (rules.md section 8).
+- Copy the `bttr.modules` and `bttr.public` lines from `app.ini.example` into `app.ini` if they are missing, in place of
+  any `bttr.migrations` or `bttr.rules` lines, which bttr_erp now refuses (bttr_erp run 14c). Without `bttr.modules` the
+  app has neither its tables nor its rules.
 - Stop `pserve`, since `dropdb` fails while it holds a connection. Then run `dropdb bttr_library`, run steps 2 and 4
   to 8 above, and start `pserve` again.
 

@@ -7,6 +7,7 @@ from typing import Any, NamedTuple
 import pytest
 import webtest
 import yaml
+from pyramid.settings import aslist
 
 pytest_plugins = ["bttr_erp.testing"]
 
@@ -29,15 +30,10 @@ def example_setting(name: str) -> str:
 
 
 @pytest.fixture
-def bttr_migrations():
-    """The migrations app.ini.example names."""
-    return example_setting("bttr.migrations")
-
-
-@pytest.fixture
-def bttr_rules():
-    """The rules app.ini.example names (bttr_erp docs/guide/rules.md section 8), applied in every test."""
-    return example_setting("bttr.rules")
+def bttr_modules():
+    """The modules app.ini.example names (bttr_erp docs/guide/modules.md): the library's migrations and rules, found
+    by convention in its package, applied in every test."""
+    return aslist(example_setting("bttr.modules"))
 
 
 @pytest.fixture
